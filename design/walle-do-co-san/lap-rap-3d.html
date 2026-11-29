@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wall-E Lắp Ráp 3D</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
+<style>
+:root{--bg:#f1efe9;--surface:#fff;--ink:#1b2128;--muted:#5d6670;--line:#d9d5cc;--accent:#c9741c;--accent-soft:#fbe9d3;--warn:#b4541f;
+  --f-display:"Barlow Semi Condensed","Arial Narrow",system-ui,sans-serif;--f-body:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14171b;--surface:#1b2026;--ink:#e7e9eb;--muted:#9ba5ae;--line:#2e353d;--accent:#f0a24a;--accent-soft:#3a2b19;--warn:#f08a5a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#14171b;--surface:#1b2026;--ink:#e7e9eb;--muted:#9ba5ae;--line:#2e353d;--accent:#f0a24a;--accent-soft:#3a2b19;--warn:#f08a5a;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.55}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 380px;min-height:100vh}
+#view{position:relative;min-height:60vh;background:radial-gradient(circle at 50% 40%,#fbfaf7,#e4e0d6)}
+#view canvas{display:block;width:100%;height:100%}
+.lbl{font:600 11.5px var(--f-body);color:#1b2128;background:rgba(255,255,255,.92);border:1px solid #c9741c;border-radius:6px;padding:2px 7px;white-space:nowrap;pointer-events:none;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.side{background:var(--surface);border-left:1px solid var(--line);padding:20px 20px 28px;overflow-y:auto;max-height:100vh}
+.eyebrow{font:600 11.5px var(--f-body);letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+h1{font-family:var(--f-display);font-size:30px;line-height:1.05;margin:4px 0 12px}
+.steps{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.steps button{font:600 13px var(--f-body);min-width:36px;height:34px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;cursor:pointer}
+.steps button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.steps button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+h2{font-family:var(--f-display);font-size:24px;margin:0 0 6px}
+.stxt ul{margin:6px 0 0;padding-left:20px} .stxt li{margin:3px 0}
+.stxt b{color:var(--accent)}
+.warn{border-left:3px solid var(--warn);padding:8px 10px;background:var(--accent-soft);border-radius:0 6px 6px 0;margin-top:10px;font-size:14px}
+.nav{display:flex;gap:8px;margin-top:16px}
+.nav button{flex:1;font:600 14px var(--f-body);height:40px;border-radius:8px;border:1px solid var(--accent);background:var(--surface);color:var(--accent);cursor:pointer}
+.nav button.pri{background:var(--accent);color:#fff}
+.hint{font-size:12.5px;color:var(--muted);margin-top:12px}
+body.shot .side{display:none} body.shot .app{grid-template-columns:1fr} body.shot #view{height:100vh}
+@media (max-width:860px){.app{grid-template-columns:1fr}.side{border-left:0;border-top:1px solid var(--line);max-height:none}#view{height:62vh}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body>
+<div class="app">
+  <div id="view"></div>
+  <aside class="side">
+    <div class="eyebrow">Vỏ Droid-E3D · đồ có sẵn + 5 servo</div>
+    <h1>QBK-Robo Wall-E · lắp ráp 3D</h1>
+    <div class="steps" id="stepBtns"></div>
+    <h2 id="sTitle"></h2>
+    <div class="stxt" id="sText"></div>
+    <div class="nav"><button id="prev">← Bước trước</button><button id="next" class="pri">Bước sau →</button></div>
+    <p class="hint">Kéo để xoay, cuộn hoặc chụm 2 ngón để phóng to. Đồ lắp ở bước này hiện rõ và có nhãn, đồ các bước trước hiện mờ. Màu dây đúng như sơ đồ mạch. Mô hình vỏ là khối đơn giản theo sách Droid-E3D, không đúng từng chi tiết.</p>
+  </aside>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
+
+const qs=new URLSearchParams(location.search); const SHOT=qs.has('shot'); if(SHOT) document.body.classList.add('shot');
+const view=document.getElementById('view');
+const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true,alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2)); renderer.toneMapping=THREE.ACESFilmicToneMapping;
+view.appendChild(renderer.domElement);
+const lr=new CSS2DRenderer(); lr.domElement.style.position='absolute'; lr.domElement.style.inset='0'; lr.domElement.style.pointerEvents='none'; view.appendChild(lr.domElement);
+const scene=new THREE.Scene();
+scene.environment=new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(),0.04).texture;
+const cam=new THREE.PerspectiveCamera(35,1,1,5000);
+const ctl=new OrbitControls(cam,renderer.domElement); ctl.enableDamping=true;
+const sun=new THREE.DirectionalLight(0xffffff,1.1); sun.position.set(150,300,200); scene.add(sun);
+const ground=new THREE.Mesh(new THREE.CircleGeometry(320,64),new THREE.MeshStandardMaterial({color:0xdcd7cc,roughness:1}));
+ground.rotation.x=-Math.PI/2; scene.add(ground);
+
+/* ---------- vật liệu & hình khối ---------- */
+const M=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.55,metalness:.05},o));
+const box=(w,h,d,m)=>new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);
+const cyl=(r,h,m,seg=28)=>new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,seg),m);
+const at=(o,x,y,z)=>{o.position.set(x,y,z);return o;};
+const G=(...ch)=>{const g=new THREE.Group();ch.forEach(c=>g.add(c));return g;};
+const C={shell:0xe9e6df,shellDark:0xc9c4b8,track:0xc23b2c,pcb:0x2a6b3a,pcbHole:0xc8a24a,board:0x16181c,chip:0xb9bec4,
+  red:0xd83a2e,black:0x2a2a2a,orange:0xf08a24,yellow:0xe9bd12,green:0x2fa84f,purple:0x8a4fd0,blue:0x2f6fdc,teal:0x169c94,white:0xeeeeee,pink:0xe04d8f,brown:0x8a5a2b,
+  servo:0x1d4fa8,servo360:0x1f1f22,amp:0x4b2a8a,tft:0xb8262b,touch:0xc42a2e,tof:0x1d3f8a,cap:0x1f3d8a,batt:0x2d6fd6,holder:0x222428,v713:0x111316,edison:0xffb347};
+
+/* ---------- đăng ký chi tiết ---------- */
+const parts=[]; // {obj, step, shell, ex:Vector3, label, lpos}
+function add(obj,step,o={}){ scene.add(obj); const p={obj,step,shell:!!o.shell,bench:!!o.bench,only:o.only,ex:o.ex||new THREE.Vector3(),label:null,base:obj.position.clone()};
+  if(o.label){ const d=document.createElement('div'); d.className='lbl'; d.textContent=o.label; const l=new CSS2DObject(d); l.position.copy(o.lpos||new THREE.Vector3(0,0,0)); obj.add(l); p.label=l; }
+  obj.traverse(m=>{ if(m.isMesh){ m.userData.mat0=m.material; } }); parts.push(p); return p; }
+
+/* ---------- VỎ (khối đơn giản theo sách Droid-E3D) ---------- */
+const shellM=M(C.shell,{roughness:.8});
+const BODY={x:50,y0:30,y1:130,z:45};
+add(at(box(3,100,90,shellM),-48.5,80,0),0,{shell:true});
+add(at(box(3,100,90,shellM),48.5,80,0),0,{shell:true});
+const face=G(at(box(94,100,3,shellM),0,0,0)); face.position.set(0,80,43.5);
+const win=at(box(64,40,1,M(0x9aa3ab,{roughness:.1,transparent:true,opacity:.25})),0,20,1.6); face.add(win); // ô kính màn
+for(let i=-1;i<=1;i++) face.add(at(box(6,26,1,M(C.shellDark)),i*24,-24,1.6));
+add(face,0,{shell:true});
+add(at(box(94,100,3,shellM),0,80,-43.5),0,{shell:true}); // nắp sau
+add(at(box(94,3,84,M(C.shellDark,{roughness:.8})),0,53,0),0,{shell:true}); // sàn
+add(at(box(100,3,94,shellM),0,131.5,0),0,{shell:true}); // nắp trên
+// xích: bao lồi của các bánh, đùn theo trục x
+function hull(pts){pts=pts.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);const lo=[],up=[];for(const p of pts){while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],p)<=0)lo.pop();lo.push(p);}for(const p of pts.slice().reverse()){while(up.length>=2&&cr(up[up.length-2],up[up.length-1],p)<=0)up.pop();up.push(p);}return lo.slice(0,-1).concat(up.slice(0,-1));}
+const WH=[[-28,40,21],[30,34,14],[22,72,8],[6,78,8]];
+function ring(d){const pts=[];for(const [z,y,r] of WH)for(let a=0;a<36;a++){const t=a/36*Math.PI*2;pts.push([z+Math.cos(t)*(r+d),y+Math.sin(t)*(r+d)]);}return hull(pts);}
+function trackMesh(){const o=ring(6),i=ring(0);const sh=new THREE.Shape(o.map(p=>new THREE.Vector2(p[0],p[1])));sh.holes.push(new THREE.Path(i.reverse().map(p=>new THREE.Vector2(p[0],p[1]))));
+  const g=new THREE.ExtrudeGeometry(sh,{depth:26,bevelEnabled:false,curveSegments:4});g.translate(0,0,-13);g.rotateY(-Math.PI/2);return new THREE.Mesh(g,M(C.track,{roughness:.7}));}
+for(const sx of [-1,1]){ const g=new THREE.Group(); g.add(trackMesh());
+  for(const [z,y,r] of WH){ const w=cyl(r,24,M(0xd9d5cc)); w.rotation.z=Math.PI/2; w.position.set(0,y,z); g.add(w); const hub=cyl(r*.35,25,M(0x9a958b)); hub.rotation.z=Math.PI/2; hub.position.set(0,y,z); g.add(hub);}
+  g.position.x=sx*66; add(g,0,{shell:true}); }
+// tay: thanh ngang hai bên thân
+for(const sx of [-1,1]){ const g=G(at(box(8,10,58,shellM),0,0,14),at(box(4,26,14,shellM),0,4,46)); g.position.set(sx*56,108,0); add(g,0,{shell:true}); }
+// cổ + đầu
+add(at(box(14,34,10,shellM),0,150,-14),0,{shell:true});
+const head=new THREE.Group();
+for(const sx of [-1,1]){ const e=new THREE.Mesh(new THREE.CylinderGeometry(15,17,38,32,1,true),M(C.shell,{side:THREE.DoubleSide,roughness:.8})); e.rotation.x=Math.PI/2; e.position.set(sx*19,0,0); head.add(e);
+  const back=cyl(17,2,shellM); back.rotation.x=Math.PI/2; back.position.set(sx*19,0,-19); head.add(back);
+  const lens=cyl(13,1,M(0x30353b,{roughness:.2,metalness:.4})); lens.rotation.x=Math.PI/2; lens.position.set(sx*19,0,14); head.add(lens); }
+head.add(at(box(8,10,20,shellM),0,0,-4));
+head.position.set(0,182,-4); add(head,0,{shell:true});
+
+/* ---------- ĐIỆN TỬ ---------- */
+const pinMat=M(0xd8b44a,{metalness:.6,roughness:.3});
+function servo(col){ const g=new THREE.Group(); g.add(box(12.5,22.5,23,M(col))); g.add(at(box(12.5,2.5,32,M(col)),0,4,0)); const s=cyl(2.6,4,M(0xf2f2f2)); s.position.set(0,13,6); g.add(s); g.add(at(cyl(5.5,1.4,M(0xf2f2f2)),0,15.5,6)); return g; }
+const BOARD={x:0,y:66,z:-6};
+const J1=['3V3','RST','4','5','6','7','15','16','17','18','8','3','46','9','10','11','12','13','14','5V'];
+const J3=['TX','RX','1','2','42','41','40','39','38','37','36','35','0','45','48','47','21','20','19','G'];
+const pin=(row,n)=>{const arr=row==='J1'?J1:J3;const i=arr.indexOf(n);return new THREE.Vector3(BOARD.x+(row==='J1'?-11.4:11.4),BOARD.y+3,BOARD.z+24-i*2.54);};
+const RAIL5={x:21,y:58.5}, RAILG={x:-21,y:58.5};
+const r5=z=>new THREE.Vector3(RAIL5.x,RAIL5.y,z), rg=z=>new THREE.Vector3(RAILG.x,RAILG.y,z);
+
+// Bước 1: board + camera (tháo ra)
+const esp=new THREE.Group();
+esp.add(box(28,1.6,58,M(C.board)));
+esp.add(at(box(18,3,20,M(C.chip,{metalness:.5,roughness:.3})),0,2.2,14));
+esp.add(at(box(7,3,7,M(0x777777)),-6,2,-24)); esp.add(at(box(7,3,7,M(0x777777)),6,2,-24));
+for(const sx of [-1,1]) for(let i=0;i<20;i++) esp.add(at(cyl(.5,6,pinMat,6),sx*11.4,-3,24-i*2.54));
+esp.position.set(BOARD.x,BOARD.y,BOARD.z);
+add(esp,1,{label:'ESP32-S3 N16R8 (đã tháo camera)',lpos:new THREE.Vector3(0,10,0)});
+const camMod=G(at(box(9,5,9,M(0x222222)),0,0,0),at(box(8,.4,30,M(0xc79a3a)),0,-1,18)); camMod.position.set(40,BOARD.y+8,BOARD.z+40);
+add(camMod,1,{only:[1],label:'Camera tháo ra, cất đi',lpos:new THREE.Vector3(0,9,0)});
+
+// Bước 2: PCB lỗ + thanh nguồn + header cái
+const pcb=new THREE.Group(); pcb.add(box(50,1.6,70,M(C.pcb)));
+for(let i=-9;i<=9;i++) for(let j=-13;j<=13;j++) if((i+j)%2===0) pcb.add(at(cyl(.5,.3,M(C.pcbHole),6),i*2.54,.9,j*2.54));
+pcb.add(at(box(2.5,1,64,M(C.red)),21,1.1,0)); pcb.add(at(box(2.5,1,64,M(C.black)),-21,1.1,0));
+for(const sx of [-1,1]) pcb.add(at(box(2.6,8.5,52,M(0x111111)),sx*11.4,5,BOARD.z+6-(-6)-6));
+pcb.position.set(0,56,-6);
+add(pcb,2,{bench:true,label:'PCB lỗ 5×7 · thanh 5V đỏ, GND đen · 2 hàng chân cái',lpos:new THREE.Vector3(0,14,-30)});
+
+// dây
+function wire(pts,col,step,r=.75){ const curve=new THREE.CatmullRomCurve3(pts); const m=new THREE.Mesh(new THREE.TubeGeometry(curve,64,r,6,false),M(col,{roughness:.6})); add(m,step); return m; }
+function link(a,b,col,step,lift=18,r=.75){ const m1=a.clone().lerp(b,.33); m1.y=Math.max(a.y,b.y)+lift; const m2=a.clone().lerp(b,.66); m2.y=Math.max(a.y,b.y)+lift*.7; return wire([a,a.clone().add(new THREE.Vector3(0,4,0)),m1,m2,b.clone().add(new THREE.Vector3(0,4,0)),b],col,step,r); }
+const V=(x,y,z)=>new THREE.Vector3(x,y,z);
+link(V(21,58.5,-30),pin('J1','5V'),C.red,2,10,.9); link(V(-21,58.5,-31),pin('J3','G'),C.black,2,10,.9);
+
+// Bước 3: nguồn
+const batt=new THREE.Group(); batt.add(box(42,18,80,M(C.holder))); for(const sx of [-1,1]){ const c=cyl(9,65,M(C.batt,{metalness:.3})); c.rotation.x=Math.PI/2; c.position.set(sx*10,4,0); batt.add(c);} batt.position.set(0,41,4);
+add(batt,3,{ex:V(0,-40,0),label:'2 pin 18650 song song (dưới sàn)',lpos:V(0,14,40)});
+const v713=G(box(26,1.6,22,M(C.v713)),at(box(9,3.2,7,M(0xbbbbbb,{metalness:.6})),0,2,10),at(box(4,3,4,M(0x6b6b6b)),-6,2,-4)); v713.position.set(31,56,-30);
+add(v713,3,{ex:V(0,30,0),label:'Mạch sạc V713 (cổng USB-C quay ra sau)',lpos:V(0,8,0)});
+const sw=G(box(12,6,5,M(0x2b2b2b)),at(box(3,5,3,M(0xcccccc,{metalness:.6})),0,4,-1)); sw.position.set(30,100,-47.5);
+add(sw,3,{ex:V(0,0,-30),label:'Công tắc trượt (nắp sau)',lpos:V(0,8,0)});
+const capS=G(cyl(4,12,M(C.cap)),at(cyl(4.05,1,M(0xbbbbbb)),0,6,0)); capS.position.set(16,64,-34); add(capS,3,{label:'Tụ 470 µF (nguồn servo)',lpos:V(0,10,0)});
+link(V(0,51,-20),V(28,57,-38),C.red,3,8,.9); link(V(-4,51,-20),V(24,57,-38),C.black,3,8,.9);
+link(V(36,57,-38),V(30,100,-45),C.red,3,6,.9); link(V(26,100,-45),r5(-28),C.red,3,6,.9);
+link(V(34,57,-36),rg(-30),C.black,3,12,.9);
+link(V(0,51,-24),V(-12,57,-34),C.red,3,6,.6); // pin + → cầu chia
+const divR=G(at(cyl(1.1,6,M(0xc8b28a)),0,0,0),at(cyl(1.1,6,M(0xc8b28a)),3,0,0)); divR.children.forEach(c=>c.rotation.x=Math.PI/2); divR.position.set(-14,59,-34);
+add(divR,3,{label:'Cầu chia 100k/100k → GPIO8',lpos:V(-30,-26,0)});
+link(V(-14,60,-31),pin('J1','8'),C.pink,3,10);
+
+// Bước 4: màn TFT ở mặt trước
+const tft=G(box(58,35,2,M(C.tft)),at(box(48,32,2.4,M(0x0c1a26,{roughness:.2})),0,0,.6)); tft.position.set(0,100,40.5);
+add(tft,4,{ex:V(0,0,40),label:'Màn TFT 1.8" ST7735 sau ô kính',lpos:V(0,24,0)});
+['SCL','SDA','RST','DC','CS','BLK'].forEach((n,i)=>link(V(-26,106-i*2.5,39),pin('J1',['9','10','11','12','13','14'][i]),C.purple,4,14,.7));
+link(V(-26,92,39),pin('J1','3V3'),C.orange,4,10,.7); link(V(-26,90,39),rg(30),C.black,4,10,.7);
+
+// Bước 5: âm thanh
+const mic=G(cyl(7,1.4,M(0x141518)),at(cyl(2,1.8,M(0x777777)),0,.5,0)); mic.position.set(0,129,24);
+add(mic,5,{ex:V(0,25,0),label:'Mic INMP441 (dưới lỗ nắp trên)',lpos:V(0,8,0)});
+['4','5','6'].forEach((n,i)=>link(V(-3+i*3,128,24),pin('J1',n),C.blue,5,4,.7));
+const amp=G(box(2,19,19,M(C.amp)),at(box(2.5,6,7,M(0x1d6b3a)),.5,-4,0)); amp.position.set(-45.5,96,-14);
+add(amp,5,{ex:V(30,0,0),label:'Ampli MAX98357A (vách trái)',lpos:V(6,14,0)});
+['7','15','16'].forEach((n,i)=>link(V(-44,90,-8-i*3),pin('J1',n),C.teal,5,10,.7));
+const spk=new THREE.Group(); const sp=new THREE.Mesh(new THREE.CylinderGeometry(1,1,14,40),M(0x1b1b1b)); sp.scale.set(20,1,13); sp.rotation.z=Math.PI/2; spk.add(sp);
+const cone=new THREE.Mesh(new THREE.CylinderGeometry(1,1,1,40),M(0x3a3a3a)); cone.scale.set(15,1,9); cone.rotation.z=Math.PI/2; cone.position.x=-7.5; spk.add(cone); spk.position.set(-38,96,20);
+add(spk,5,{ex:V(30,0,0),label:'Loa (áp vách trái, khoan lỗ thoát tiếng)',lpos:V(0,18,0)});
+link(V(-44,100,-10),V(-36,100,14),C.red,5,4,.6);
+const capA=G(cyl(4,12,M(C.cap)),at(cyl(4.05,1,M(0xbbbbbb)),0,6,0)); capA.position.set(-40,82,-24); add(capA,5,{label:'Tụ 470 µF sát VIN ampli',lpos:V(0,10,0)});
+link(V(-44,86,-20),r5(10),C.red,5,14,.8);
+
+// Bước 6: TOF050C trong mắt trái + nút chạm
+const tof=G(box(20,15,2,M(C.tof)),at(box(6,3,2,M(0x111111)),0,0,1.4)); tof.position.set(-19,182,11.6);
+add(tof,6,{ex:V(0,0,30),label:'TOF050C trong mắt trái (thay HC-SR04)',lpos:V(0,14,0)});
+link(V(-17,176,8),pin('J3','38'),C.yellow,6,4,.7); link(V(-21,176,8),pin('J3','39'),C.green,6,4,.7);
+const touch=G(box(11,1.6,15,M(C.touch)),at(cyl(4,.4,M(0xe24b45)),0,1,-1)); touch.position.set(-26,134,-26);
+add(touch,6,{ex:V(0,25,0),label:'Nút chạm TTP223 (trên nắp)',lpos:V(0,8,0)});
+link(V(-26,132,-20),pin('J1','17'),C.white,6,4,.7);
+
+// Bước 7: 2 servo 360° kéo xích
+for(const sx of [-1,1]){ const s=servo(C.servo360); s.rotation.z=-sx*Math.PI/2; s.position.set(sx*39,40,-28);
+  add(s,7,{ex:V(-sx*25,0,0),label:sx<0?'Servo 360° bánh trái → GPIO1':'Servo 360° bánh phải → GPIO2',lpos:V(0,0,0)});
+  link(V(sx*34,46,-20),pin('J3',sx<0?'1':'2'),C.orange,7,22,.7); }
+
+// Bước 8: 2 servo tay + servo đầu
+for(const sx of [-1,1]){ const s=servo(C.servo); s.rotation.z=-sx*Math.PI/2; s.position.set(sx*39,108,8);
+  add(s,8,{ex:V(-sx*25,0,0),label:sx<0?'Servo tay trái → GPIO42':'Servo tay phải → GPIO41',lpos:V(0,0,0)});
+  link(V(sx*34,100,0),pin('J3',sx<0?'42':'41'),C.orange,8,12,.7); }
+const hs=servo(C.servo); hs.rotation.z=Math.PI/2; hs.position.set(0,182,-6); add(hs,8,{ex:V(0,30,0),label:'Servo đầu gật → GPIO40',lpos:V(0,0,0)});
+link(V(0,176,-14),pin('J3','40'),C.orange,8,4,.7);
+link(V(30,110,0),r5(0),C.red,8,8,.9); link(V(-30,110,0),rg(0),C.brown,8,8,.9);
+
+// Bước 9: đèn Edison
+for(const sx of [-1,1]){ const e=G(new THREE.Mesh(new THREE.CylinderGeometry(5,5,30,20),M(0xffffff,{transparent:true,opacity:.35,roughness:.05})),cyl(1.4,26,M(C.edison,{emissive:C.edison,emissiveIntensity:.9})),at(cyl(5.3,4,M(0xb0b0b0,{metalness:.7})),0,-16,0),at(cyl(5.3,4,M(0xb0b0b0,{metalness:.7})),0,16,0)); e.position.set(sx*18,86,-49);
+  add(e,9,{ex:V(0,0,-30),label:sx<0?'Đèn Edison 1':'Đèn Edison 2 (nối tiếp bóng 1)',lpos:V(0,22,0)}); }
+link(V(-18,104,-49),V(18,68,-49),C.red,9,4,.6);
+
+/* ---------- các bước ---------- */
+const STEPS=[
+ {t:'Tổng quan',cam:[[260,230,300],[0,95,0]],html:`Wall-E vỏ Droid-E3D, ruột là đồ của anh: ESP32-S3, màn 1.8", mic, ampli, loa, TOF050C, nút chạm, 2 pin 18650, mạch sạc V713 và 5 servo. Bấm <b>Bước 1</b> để bắt đầu.<ul><li>Phần khung nhựa (bánh, xích, tay, đầu) lắp theo sách Droid-E3D gốc.</li><li>Mô hình này chỉ ra chỗ đặt đồ điện và đường đi dây.</li></ul>`},
+ {t:'1 · Tháo camera, nạp firmware',bench:true,cam:[[70,130,110],[0,66,-6]],html:`<ul><li>Gỡ cáp camera khỏi khe trên board. Chân 4–18 sẽ dùng cho mic, loa, màn.</li><li>Cắm board vào máy tính (cổng COM), mở <b>dbrobot.vn/firmware.html</b>, chọn <b>DB-WALL-E Robot Big Custom GPIO</b>, bấm Kết nối &amp; Cài firmware.</li><li>Vào wifi robot, mở <b>192.168.4.1:8080</b>, điền chân theo bảng trong file sơ đồ, lưu và khởi động lại.</li></ul>`},
+ {t:'2 · Hàn PCB lỗ và thanh nguồn',bench:true,cam:[[80,140,90],[0,60,-6]],html:`<ul><li>Hàn 2 hàng chân cái lên tấm PCB 5×7 cho board cắm vào (rút ra được khi cần nạp lại).</li><li>Mép phải hàn 1 dải dây đồng làm <b>thanh 5V (đỏ)</b>, mép trái làm <b>thanh GND (đen)</b>.</li><li>Nối thanh 5V vào chân <b>5V</b> của board, thanh GND vào chân <b>GND</b>.</li><li>Bắt PCB vào sàn thân bằng ốc M2 hoặc keo nến, chân board quay lên.</li></ul>`},
+ {t:'3 · Nguồn: pin, V713, công tắc',cam:[[171,187,-217],[10,60,-10]],html:`<ul><li>Cắm sạc USB-C vào V713, đo 2 chấm <b>5V + −</b> cạnh trái ra ~5V trước khi hàn pin.</li><li>2 pin 18650 song song nằm dưới sàn, dây vào 2 chấm <b>+ −</b> mép trên V713.</li><li>Ngõ ra 5V của V713 → <b>công tắc trượt</b> (bắt ở nắp sau) → thanh 5V. GND của V713 nối thẳng thanh GND.</li><li>Tụ 470 µF hàn ngang thanh 5V–GND, chỗ sẽ chia dây đỏ của servo.</li><li>Cầu chia 100k/100k: đầu trên vào pin +, đầu dưới GND, điểm giữa vào <b>GPIO8</b>.</li></ul><div class="warn">Hàn pin đúng cực. Nạp firmware bằng máy tính thì gạt công tắc TẮT.</div>`},
+ {t:'4 · Màn TFT 1.8" ở mặt trước',cam:[[174,175,329],[0,95,10]],html:`<ul><li>Màn đặt sau ô kính ở tấm FACE, cố định bằng keo nến 4 góc.</li><li>6 dây tím: SCL→<b>9</b>, SDA→<b>10</b>, RST→<b>11</b>, DC→<b>12</b>, CS→<b>13</b>, BLK→<b>14</b> (đúng thứ tự chân trên màn).</li><li>VDD → 3V3, GND → GND.</li></ul>`},
+ {t:'5 · Mic, ampli, loa',cam:[[-324,230,246],[-20,100,0]],html:`<ul><li><b>Mic INMP441</b> dán dưới nắp trên, lỗ mic hướng lên. WS→<b>4</b>, SCK→<b>5</b>, SD→<b>6</b>, L/R→GND, VDD→3V3.</li><li><b>Ampli MAX98357A</b> trên vách trái. DIN→<b>7</b>, BCLK→<b>15</b>, LRC→<b>16</b>. VIN→5V, có tụ 470 µF sát chân VIN–GND.</li><li><b>Loa</b> áp vách trái, khoan vài lỗ 2–3 mm cho tiếng thoát ra. Mic và loa cách xa nhau để đỡ hú.</li></ul>`},
+ {t:'6 · TOF050C và nút chạm',cam:[[-198,280,290],[-10,150,0]],html:`<ul><li><b>TOF050C</b> nằm trong mắt trái, chỗ sách đặt cảm biến HC-SR04. Mặt cảm biến nhìn thẳng ra trước, chèn xốp hoặc keo nến cho chặt.</li><li>SDA→<b>38</b> (vàng), SCL→<b>39</b> (xanh lá), VIN→3V3, GND→GND. Dây đi dọc cổ xuống thân, chừa dư cho đầu gật.</li><li><b>Nút chạm TTP223</b> dán mặt trong nắp trên (chạm qua lớp nhựa mỏng được) hoặc khoét lỗ. I/O→<b>17</b>.</li></ul>`},
+ {t:'7 · 2 servo 360° kéo xích',cam:[[334,137,-238],[0,50,-20]],html:`<ul><li>Lắp như trang "Motors Assembly" trong sách, thay servo PG002 bằng servo 360° của anh (cùng cỡ 9g).</li><li>Tín hiệu (dây cam): bánh trái→<b>GPIO1</b>, bánh phải→<b>GPIO2</b>.</li><li>Dây đỏ vào thanh 5V, dây nâu vào thanh GND.</li></ul><div class="warn">Nếu đứng yên mà xích vẫn bò chậm, chỉnh điểm dừng của servo 360° (vít nhỏ trên thân servo nếu có) hoặc trong trang cấu hình.</div>`},
+ {t:'8 · Servo 2 tay và đầu gật',cam:[[290,290,319],[0,130,0]],html:`<ul><li>Servo tay lắp như trang "Arms Assembly" (servo PG001 → servo 180° của anh). Tay trái→<b>GPIO42</b>, tay phải→<b>GPIO41</b>.</li><li>Servo đầu lắp như trang "Head Assembly", trục nằm ngang để đầu gật lên xuống. Tín hiệu→<b>GPIO40</b>.</li><li>Bật nguồn cho servo về 90°, <b>sau đó mới bắt vít cần servo</b> (sách cũng dặn vậy).</li><li>5 dây đỏ hàn chụm vào thanh 5V, 5 dây nâu vào thanh GND.</li></ul>`},
+ {t:'9 · Đèn Edison, đóng vỏ',cam:[[-246,245,-368],[0,100,-20]],html:`<ul><li>2 đèn Edison ở lưng, <b>nối tiếp</b>: + bóng 1 vào 5V, − bóng 1 nối + bóng 2, − bóng 2 vào GND. Không cần trở.</li><li>Gom dây bằng dây rút, chừa dư ở cổ cho đầu gật và ở 2 vách cho tay.</li><li>Đóng nắp trên, nắp sau (chừa lỗ cổng USB-C của V713 để sạc). Lắp xích, chỉnh độ căng như trang "Track System".</li><li>Bật công tắc: màn lên, robot chào là xong.</li></ul>`},
+];
+let cur=+(qs.get('step')||0); if(!(cur>=0&&cur<STEPS.length)) cur=0;
+const btns=document.getElementById('stepBtns');
+STEPS.forEach((s,i)=>{const b=document.createElement('button');b.textContent=i===0?'Tổng':i;b.setAttribute('aria-label',s.t);b.onclick=()=>go(i);btns.appendChild(b);});
+let animT=1, camFrom=null, camTo=null, tgtFrom=null, tgtTo=null;
+function go(i){ cur=i; const st=STEPS[i];
+  document.getElementById('sTitle').textContent=st.t; document.getElementById('sText').innerHTML=st.html;
+  [...btns.children].forEach((b,k)=>b.classList.toggle('on',k===i));
+  document.getElementById('prev').disabled=i===0; document.getElementById('next').disabled=i===STEPS.length-1;
+  const finalView=i===0||i===STEPS.length-1;
+  for(const p of parts){
+    let vis;
+    if(p.only) vis=p.only.includes(i);
+    else if(p.shell) vis=!st.bench;
+    else if(st.bench) vis=p.step<=i && (p.step<=2);
+    else vis=i===0?true:p.step<=i;
+    p.obj.visible=vis;
+    const isNew=!finalView && p.step===i && !p.shell;
+    p.obj.traverse(m=>{ if(!m.isMesh) return; const m0=m.userData.mat0;
+      if(p.shell){ m.material=m.userData.ghost||(m.userData.ghost=Object.assign(m0.clone(),{transparent:true,opacity:.1,depthWrite:false})); if(finalView) m.material=m0; }
+      else if(!isNew && !finalView && !st.bench && p.step<i){ m.material=m.userData.dim||(m.userData.dim=Object.assign(m0.clone(),{transparent:true,opacity:.28,depthWrite:false})); }
+      else m.material=m0; });
+    if(p.label) p.label.visible=vis&&isNew;
+    p.anim=isNew&&p.ex.lengthSq()>0 ? 0 : 1;
+  }
+  camFrom=cam.position.clone(); tgtFrom=ctl.target.clone(); camTo=new THREE.Vector3(...st.cam[0]); tgtTo=new THREE.Vector3(...st.cam[1]); animT=SHOT?1:0;
+  if(SHOT){ cam.position.copy(camTo); ctl.target.copy(tgtTo); for(const p of parts) p.anim=1; }
+  if(!SHOT) history.replaceState(null,'','?step='+i);
+}
+document.getElementById('prev').onclick=()=>go(Math.max(0,cur-1));
+document.getElementById('next').onclick=()=>go(Math.min(STEPS.length-1,cur+1));
+addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(Math.min(STEPS.length-1,cur+1));if(e.key==='ArrowLeft')go(Math.max(0,cur-1));});
+function resize(){const w=view.clientWidth,h=view.clientHeight;renderer.setSize(w,h,false);lr.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix();}
+new ResizeObserver(resize).observe(view); resize();
+cam.position.set(...STEPS[0].cam[0]); ctl.target.set(...STEPS[0].cam[1]);
+go(cur);
+const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+let last=performance.now();
+function tick(now){ const dt=Math.min(.05,(now-last)/1000); last=now;
+  if(animT<1){ animT=Math.min(1,animT+dt*1.4); const k=ease(animT); cam.position.lerpVectors(camFrom,camTo,k); ctl.target.lerpVectors(tgtFrom,tgtTo,k); }
+  for(const p of parts){ if(p.anim<1) p.anim=Math.min(1,p.anim+dt*0.9); const k=1-ease(p.anim); p.obj.position.copy(p.base).addScaledVector(p.ex,k); }
+  ctl.update(); renderer.render(scene,cam); lr.render(scene,cam); requestAnimationFrame(tick); }
+requestAnimationFrame(tick);
+window.__ready=true;
+</script>
+</body>
+</html>
