@@ -77,7 +77,7 @@ S = []
 
 # ---------- Bìa ----------
 S += [Paragraph('QBK-Robo Wall-E', TITLE), Paragraph('Hướng dẫn lắp và hàn · vỏ Droid-E3D · đồ có sẵn + 5 servo', SUB),
-      img('buoc-0.jpg', maxh=330), Spacer(1, 8),
+      img('b0A.jpg', maxh=330), Spacer(1, 8),
       Paragraph('Robot Wall-E nói chuyện bằng giọng nói, chạy bằng 2 dải xích, tay và đầu cử động được. Khung in 3D theo bộ vỏ '
                 '<b>Droid-E3D Cyberbrick Edition</b> (MakerWorld). Phần ruột dùng đồ anh đang có, chỉ mua thêm 5 servo. '
                 'Phần mềm là firmware miễn phí <b>"DB-WALL-E Robot Big Custom GPIO"</b> của DB-Robot (dbrobot.vn, tác giả @hoanganhsell), '
@@ -159,6 +159,8 @@ S += [Paragraph('3 · Bảng chân', H1),
           ['Pin', 'Chân đo pin', '8'], ['HC-SR04 · thẻ SD · LED WS2812', '—', 'không dùng'],
       ], [150, 200, 165]),
       Spacer(1, 6),
+      note('Kiểm tra màn trước khi lắp', 'bản Custom cho chọn chip <b>7735</b> (ghi rõ trong mô tả), nên màn 1.8" của anh nhiều khả năng dùng được. '
+           'Mô tả chưa ghi rõ cỡ 128×160, nên nạp xong mở trang cấu hình xem mục kích thước có <b>128×160</b>. Nếu không có mới cần màn ST7789 240×320 (cùng 8 chân, cắm đúng chân 9–14).'), Spacer(1, 4),
       note('Màn sai màu hoặc lệch mép', 'đổi tùy chọn đảo màu, RGB/BGR, xoay màn trong trang cấu hình (nếu có), lưu và thử lại.'), Spacer(1, 4),
       note('% pin lệch', 'firmware tính theo biến trở 104 có chỉnh. Dùng 2 trở 100k cố định thì con số có thể lệch. Muốn đúng thì mua 1 biến trở 104 thay vào.'),
       PageBreak()]
@@ -188,56 +190,33 @@ S += [Paragraph('4 · Nạp firmware', H1),
       note('Cần servo', 'Sách dặn: bật nguồn cho servo về giữa rồi mới bắt vít cần servo. Làm vậy với 2 tay và đầu.'),
       PageBreak()]
 
-# ---------- 6. Các bước ----------
-STEPS = [
-    ('Bước 1 · Tháo camera, nạp firmware', 'buoc-1.jpg', [
-        'Gỡ cáp camera khỏi khe trên board, cất đi. Chân 4–18 sẽ dùng cho mic, loa, màn.',
-        'Nạp firmware và điền trang cấu hình như mục 4.']),
-    ('Bước 2 · Hàn PCB lỗ và thanh nguồn', 'buoc-2.jpg', [
-        'Hàn 2 hàng chân cái lên tấm PCB 5×7 để board cắm vào, rút ra được khi cần nạp lại.',
-        'Mép phải hàn 1 dải dây đồng làm <b>thanh 5V</b> (đỏ), mép trái làm <b>thanh GND</b> (đen).',
-        'Nối thanh 5V vào chân <b>5V</b> của board, thanh GND vào chân <b>GND</b>.',
-        'Bắt PCB vào sàn thân bằng ốc M2 hoặc keo nến.']),
-    ('Bước 3 · Nguồn: pin, V713, công tắc', 'buoc-3.jpg', [
-        'Đo V713 trước (mục 2). 2 pin 18650 song song nằm dưới sàn, dây vào 2 chấm <b>+ −</b> mép trên V713.',
-        'Ngõ ra 5V của V713 → <b>công tắc trượt</b> (bắt ở nắp sau) → thanh 5V. GND của V713 nối thẳng thanh GND.',
-        'Đặt V713 sát nắp sau, khoét lỗ cho cổng USB-C để sạc khi đã đóng vỏ.',
-        'Tụ 470 µF hàn ngang thanh 5V–GND, chỗ sẽ chia dây đỏ của servo (chân dài của tụ vào 5V).',
-        'Cầu chia 100k/100k: đầu trên vào pin +, đầu dưới GND, điểm giữa vào <b>GPIO8</b>.']),
-    ('Bước 4 · Màn TFT 1.8" ở mặt trước', 'buoc-4.jpg', [
-        'Màn đặt sau ô kính ở tấm FACE, cố định bằng keo nến 4 góc.',
-        '6 dây: SCL → <b>9</b>, SDA → <b>10</b>, RST → <b>11</b>, DC → <b>12</b>, CS → <b>13</b>, BLK → <b>14</b> (đúng thứ tự chân trên màn).',
-        'VDD → 3V3, GND → GND. Nối xong cắm USB thử: màn phải lên hình.']),
-    ('Bước 5 · Mic, ampli, loa', 'buoc-5.jpg', [
-        '<b>Mic INMP441</b> dán dưới nắp trên, lỗ mic hướng lên. WS → <b>4</b>, SCK → <b>5</b>, SD → <b>6</b>, L/R → GND, VDD → 3V3.',
-        '<b>Ampli MAX98357A</b> trên vách trái. DIN → <b>7</b>, BCLK → <b>15</b>, LRC → <b>16</b>. VIN → 5V, tụ 470 µF sát chân VIN–GND. GAIN và SD để trống.',
-        '<b>Loa</b> áp vách trái, khoan vài lỗ 2–3 mm cho tiếng thoát ra. Mic và loa cách xa nhau để đỡ hú.',
-        'Cắm USB thử: chạm nút hoặc gọi robot, nói chuyện được là đúng.']),
-    ('Bước 6 · TOF050C và nút chạm', 'buoc-6.jpg', [
-        '<b>TOF050C</b> trong mắt trái (chỗ sách đặt HC-SR04), mặt cảm biến nhìn thẳng ra trước.',
-        'SDA → <b>38</b>, SCL → <b>39</b>, VIN → 3V3, GND → GND. Dây đi dọc cổ, chừa dư cho đầu gật.',
-        '<b>Nút chạm TTP223</b> dán mặt trong nắp trên (chạm qua lớp nhựa mỏng được) hoặc khoét lỗ. I/O → <b>17</b>, VCC → 3V3.']),
-    ('Bước 7 · 2 servo 360° kéo xích', 'buoc-7.jpg', [
-        'Lắp như trang "Motors Assembly" của sách, dùng servo 360° của anh.',
-        'Dây cam: bánh trái → <b>GPIO1</b>, bánh phải → <b>GPIO2</b>. Dây đỏ vào thanh 5V, dây nâu vào thanh GND.',
-        'Đứng yên mà xích vẫn bò chậm thì chỉnh điểm dừng của servo (vít nhỏ trên thân nếu có) hoặc trong trang cấu hình.']),
-    ('Bước 8 · Servo 2 tay và đầu gật', 'buoc-8.jpg', [
-        'Servo tay lắp như trang "Arms Assembly": tay trái → <b>GPIO42</b>, tay phải → <b>GPIO41</b>.',
-        'Servo đầu lắp như trang "Head Assembly", trục nằm ngang để đầu gật lên xuống: tín hiệu → <b>GPIO40</b>.',
-        'Bật nguồn cho servo về giữa, <b>sau đó mới bắt vít cần servo</b>.',
-        '5 dây đỏ hàn chụm vào thanh 5V, 5 dây nâu vào thanh GND.']),
-    ('Bước 9 · Đèn Edison, đóng vỏ', 'buoc-9.jpg', [
-        '2 đèn Edison ở lưng, nối tiếp: + bóng 1 vào 5V, − bóng 1 nối + bóng 2, − bóng 2 vào GND.',
-        'Gom dây bằng dây rút, chừa dư ở cổ cho đầu gật và ở 2 vách cho tay.',
-        'Đóng nắp trên, nắp sau (chừa lỗ USB-C của V713). Lắp xích, chỉnh độ căng như trang "Track System".',
-        'Bật công tắc: màn lên, robot chào là xong.']),
-]
+# ---------- 6. Các bước (lấy nội dung từ lap-rap-3d.html để luôn khớp mô hình) ----------
+import re, html as _html
+_src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lap-rap-3d.html'), encoding='utf-8').read()
+STEPS = re.findall(r"\{g:'([^']*)',t:'([^']*)'.*?h:`(.*?)`\}", _src, re.S)
+def conv(h):
+    out = []; warn = re.findall(r'<div class="warn">(.*?)</div>', h, re.S); h = re.sub(r'<div class="warn">.*?</div>', '', h, flags=re.S)
+    intro = h.split('<ul>')[0].strip()
+    if intro: out.append(Paragraph(intro, P))
+    items = re.findall(r'<li>(.*?)</li>', h, re.S)
+    if items: out.append(bullets(items))
+    for w in warn: out += [Spacer(1, 3), note('Lưu ý', w, WARN)]
+    return out
+def pair(i):
+    cells = [[img(f'b{i}A.jpg', width=252), img(f'b{i}B.jpg', width=252)], [Paragraph('A · Vị trí lắp', CAPT), Paragraph('B · Nối dây', CAPT)]]
+    t = Table(cells, colWidths=[257, 257]); t.setStyle(TableStyle([('LEFTPADDING', (0, 0), (-1, -1), 2), ('RIGHTPADDING', (0, 0), (-1, -1), 2), ('TOPPADDING', (0, 0), (-1, -1), 1), ('BOTTOMPADDING', (0, 0), (-1, -1), 1)]))
+    return t
 S += [Paragraph('6 · Các bước lắp và hàn', H1),
-      Paragraph('Mỗi bước: đồ lắp ở bước đó hiện rõ và có nhãn, đồ các bước trước hiện mờ. Lắp xong bước nào thử bước đó, '
-                'mỗi lần cắm thêm thì rút USB và tắt công tắc.', P)]
-for i, (t, im, items) in enumerate(STEPS):
-    blk = [Paragraph(t, H2), img(im, maxh=228), Spacer(1, 4), bullets(items), Spacer(1, 8)]
-    S.append(CondPageBreak(360)); S.append(KeepTogether(blk))
+      Paragraph('22 bước, mỗi bước 2 hình chụp từ mô hình 3D. <b>Hình A</b>: đồ tách ra, mũi tên cam chỉ hướng lắp, nhãn ghi cách gắn. '
+                '<b>Hình B</b>: cận cảnh dây, nhãn đen là tên chân ở module, nhãn cam là chân trên board hoặc thanh nguồn. '
+                'Trái/phải tính theo robot (nhìn từ sau lưng robot). Lắp xong bước nào thử bước đó; mỗi lần cắm thêm thì rút USB, tắt công tắc.', P)]
+group = None
+for i, (g, t, h) in enumerate(STEPS):
+    if i == 0: continue
+    blk = []
+    if g != group: group = g; blk.append(Paragraph(g, SUB))
+    blk += [Paragraph(t, H2), pair(i), Spacer(1, 3)] + conv(h) + [Spacer(1, 8)]
+    S.append(CondPageBreak(330)); S.append(KeepTogether(blk))
 
 # ---------- 7. Sự cố ----------
 S += [PageBreak(), Paragraph('7 · Kiểm tra và xử lý sự cố', H1),
