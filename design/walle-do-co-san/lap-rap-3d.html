@@ -254,7 +254,7 @@ const studio=new THREE.Mesh(new THREE.PlaneGeometry(900,900),new THREE.ShadowMat
 /* ================= ĐIỆN TỬ: vị trí trong thân ================= */
 const BOARD=V(0,66,8);
 const esp=espBoard(); esp.position.copy(BOARD); esp.rotation.y=Math.PI/2;
-P('esp',esp,{step:5,when:c=>c<=2||c>=5,ex:V(0,26,0),label:'Board ESP32-S3 N16R8<small>cắm vào 2 hàng chân cái</small>',lpos:V(0,10,0)});
+P('esp',esp,{step:5,when:c=>c<=2||c>=5,ex:V(0,26,0),label:'Board ESP32-S3 N16R8<small>cắm vào 2 hàng chân cái</small>',lpos:V(0,6,-18)});
 const camM=cameraModule(); camM.position.set(0,BOARD.y+3,BOARD.z); camM.rotation.y=Math.PI/2;
 P('cam',camM,{step:1,out:true,when:c=>c===1,ex:V(-30,22,-26),label:'Camera: lật chốt khe, rút cáp ra<small>cất đi, bản này không dùng</small>',lpos:V(0,9,0)});
 // chân đế PCB (pad cạnh hàng chân cái): x = 24 − 2,54·i ; J1 phía trước z = 8+13,94 ; J3 phía sau z = 8−13,94
@@ -298,9 +298,9 @@ W(V(-32,66,BOARD.z-14),padP('J1','8'),0xe04d8f,9,{la:'điểm giữa',lb:'GPIO8'
 // bước 11–12: màn
 const scr=tft(); scr.rotation.set(Math.PI/2,-Math.PI/2,0); scr.position.set(0,96,39.4); P('tft',scr,{step:11,ex:V(0,0,-32),label:'Màn TFT 1.8" ST7735 (đặt dọc)<small>áp sau ô kính tấm FACE · keo nến 4 góc</small>',lpos:V(0,0,-24)});
 const tp=n=>pw('tft',n).add(V(0,0,-8.5));
-['SCL','SDA','RST','DC','CS','BLK'].forEach((n,i)=>W(tp(n),padP('J1',['9','10','11','12','13','14'][i]),0x8a4fd0,12,{la:n,lb:'GPIO'+['9','10','11','12','13','14'][i],na:V(0,0,-1),lift:10+i*1.5}));
-W(tp('VDD'),padP('J1','3V3'),0xf08a24,12,{la:'VDD',lb:'3V3',na:V(0,0,-1),lift:20});
-W(tp('GND'),RG(-30),0x111111,12,{la:'GND',lb:'GND',na:V(0,0,-1),lift:16});
+['SCL','SDA','RST','DC','CS','BLK'].forEach((n,i)=>W(tp(n),padP('J1',['9','10','11','12','13','14'][i]),0x8a4fd0,12,{la:n,lb:'GPIO'+['9','10','11','12','13','14'][i],na:V(0,0,-1),sa:6+i*1.6,lift:2}));
+W(tp('VDD'),padP('J1','3V3'),0xf08a24,12,{la:'VDD',lb:'3V3',na:V(0,0,-1),sa:8,lift:2});
+W(tp('GND'),RG(-30),0x111111,12,{la:'GND',lb:'GND',na:V(0,0,-1),sa:10,lift:2});
 // bước 13: mic
 const mic=inmp441(); mic.rotation.x=Math.PI; mic.position.set(0,128.8,24); P('mic',mic,{step:13,ex:V(0,-26,0),label:'Mic INMP441<small>dán dưới nắp trên, lỗ mic trùng lỗ nắp</small>',lpos:V(0,-6,0)});
 const mp=n=>pw('mic',n);
@@ -338,9 +338,9 @@ function servoWires(id,gpio,step,dirOut){const s=parts[id].obj;s.updateMatrixWor
   W(c.clone().add(V(0,0,1.2)),R5(gpio==='1'||gpio==='42'?32:-20),0xd83a2e,step,{la:'đỏ',lb:'thanh 5V',na:dirOut,lift:12,r:.5});
   W(c.clone().add(V(0,0,2.4)),RG(gpio==='1'||gpio==='42'?32:-20),0x8a5a2b,step,{la:'nâu',lb:'thanh GND',na:dirOut,lift:12,r:.5});}
 for(const [id,sx,g] of [['s360L',1,'1'],['s360R',-1,'2']]){const s=servo(0x1d1d20,'SERVO 360°');s.rotation.z=-sx*Math.PI/2;s.position.set(sx*38,40,-26);
-  P(id,s,{step:18,ex:V(-sx*26,0,0),label:(sx>0?'Servo 360° bánh trái':'Servo 360° bánh phải')+'<small>2 ốc M2×16 + đai ốc, trục ra ngoài</small>',lpos:V(0,0,0)}); servoWires(id,g,18,V(0,1,0));}
+  P(id,s,{step:18,ex:V(-sx*26,0,0),label:(sx>0?'Servo 360° bánh trái':'Servo 360° bánh phải')+'<small>2 ốc M2×16 + đai ốc, trục ra ngoài</small>',lpos:V(0,22,0)}); servoWires(id,g,18,V(0,1,0));}
 for(const [id,sx,g] of [['armSL',1,'42'],['armSR',-1,'41']]){const s=servo(0x2a5bd7,'SERVO 180°');s.rotation.z=-sx*Math.PI/2;s.position.set(sx*38,108,8);
-  P(id,s,{step:19,ex:V(-sx*26,0,0),label:(sx>0?'Servo tay trái':'Servo tay phải')+'<small>2 ốc M2×16, trục xuyên vách</small>',lpos:V(0,0,0)}); servoWires(id,g,19,V(0,-1,0));}
+  P(id,s,{step:19,ex:V(-sx*26,0,0),label:(sx>0?'Servo tay trái':'Servo tay phải')+'<small>2 ốc M2×16, trục xuyên vách</small>',lpos:V(0,22,0)}); servoWires(id,g,19,V(0,-1,0));}
 {const s=servo(0x2a5bd7,'SERVO 180°');s.rotation.z=-Math.PI/2;s.position.set(0,182,-6);P('headS',s,{step:20,ex:V(0,30,0),label:'Servo đầu gật<small>trục nằm ngang, ép vào khung đầu</small>',lpos:V(0,0,0)});
   s.updateMatrixWorld(true);const c=s.localToWorld(s.userData.cable.clone());
   W(c,padP('J3','40'),0xf08a24,20,{la:'cam',lb:'GPIO40',na:V(0,-1,0),via:[V(-3,150,-12),V(-4,130,-8)],r:.5});
@@ -364,7 +364,7 @@ const S=[
  {g:'Phần 1 · Trên bàn',t:'2 · Nạp firmware',sh:[],A:[[30,130,140],[-20,66,10]],B:[[-50,90,60],[-25,66,12]],h:`<ul><li>Cắm cáp USB-C (loại truyền dữ liệu) vào cổng <b>COM</b> của board.</li><li>Mở <b>dbrobot.vn/firmware.html</b> bằng Chrome/Edge/Cốc Cốc, chọn <b>DB-WALL-E Robot Big Custom GPIO</b>, bấm Kết nối &amp; Cài firmware.</li><li>Xong bấm RST. Điện thoại vào wifi robot, mở <b>192.168.4.1:8080</b>, điền chân theo bảng trong PDF, lưu.</li></ul><div class="warn">Không thấy cổng COM: thử cổng USB-C còn lại, hoặc cài driver CH340.</div>`},
  {g:'Phần 1 · Trên bàn',t:'3 · Hàn 2 hàng chân cái lên PCB',sh:['floor'],A:[[70,130,110],[0,58,8]],B:[[40,85,62],[0,58,8]],h:`<ul><li>Cắm 2 hàng chân cái 20 chân vào tấm PCB 7×5, cách nhau <b>9 lỗ</b> (bằng bề ngang board, cắm thử board vào cho chắc).</li><li>Lật PCB, hàn từng chân ở mặt dưới. Hàn 2 chân đầu trước, kiểm tra thẳng rồi mới hàn hết.</li></ul>`},
  {g:'Phần 1 · Trên bàn',t:'4 · Hàn thanh 5V và thanh GND',sh:['floor'],A:[[60,120,120],[0,58,8]],B:[[-60,85,40],[-18,58,8]],h:`<ul><li>Tuốt vỏ 1 đoạn dây đỏ, hàn dọc hàng lỗ mép trước làm <b>thanh 5V</b>. Dây đen mép sau làm <b>thanh GND</b>.</li><li>Nối lỗ cạnh chân <b>5V</b> của hàng chân cái (đầu cổng USB) sang thanh 5V. Lỗ cạnh chân <b>GND</b> sang thanh GND.</li></ul>`},
- {g:'Phần 1 · Trên bàn',t:'5 · Cắm board vào PCB',sh:['floor'],A:[[70,130,110],[0,62,8]],B:[[50,95,70],[0,64,8]],h:`<ul><li>Cắm board vào 2 hàng chân cái, đầu có cổng USB về phía <b>bên phải robot</b> (sát chỗ đặt V713).</li><li>Từ đây, mỗi dây hàn vào lỗ PCB <b>ngay cạnh</b> chân cần nối. Rút board ra được khi cần nạp lại.</li></ul>`},
+ {g:'Phần 1 · Trên bàn',t:'5 · Cắm board vào PCB',sh:['floor'],A:[[80,150,125],[0,72,8]],B:[[50,95,70],[0,64,8]],h:`<ul><li>Cắm board vào 2 hàng chân cái, đầu có cổng USB về phía <b>bên phải robot</b> (sát chỗ đặt V713).</li><li>Từ đây, mỗi dây hàn vào lỗ PCB <b>ngay cạnh</b> chân cần nối. Rút board ra được khi cần nạp lại.</li></ul>`},
  {g:'Phần 1 · Trên bàn',t:'6 · Đo mạch sạc V713',sh:['floor'],A:[[-60,130,-140],[-40,50,-20]],B:[[-50,95,-70],[-24,58,-30]],h:`<ul><li>Cắm sạc USB-C vào V713 (chưa có pin).</li><li>VOM để thang 20V DC: que đỏ chấm <b>5V +</b>, que đen chấm <b>5V −</b> (2 chấm cạnh mạch). Phải ra khoảng <b>5V</b>.</li><li>Đúng thì 2 chấm <b>+ −</b> lớn ở mép kia là chỗ hàn pin.</li></ul>`},
  {g:'Phần 1 · Trên bàn',t:'7 · Hàn dây pin vào V713',sh:['floor','bottom'],A:[[-110,90,-150],[-10,45,-15]],B:[[-60,80,-80],[-20,50,-32]],h:`<ul><li>Đế 2 pin song song nằm dưới sàn. Dây đỏ đế pin → chấm <b>+</b> của V713, dây đen → chấm <b>−</b>.</li><li>Luồn dây qua lỗ sàn. <b>Chưa lắp pin vào đế</b> cho tới bước 22.</li></ul><div class="warn">Hàn đúng cực. Ngược cực là cháy V713.</div>`},
  {g:'Phần 1 · Trên bàn',t:'8 · Công tắc nguồn',sh:['floor','bottom','back'],A:[[70,175,110],[0,82,-30]],B:[[45,135,30],[5,85,-34]],h:`<ul><li>Bắt công tắc trượt vào lỗ nhỏ ở nắp sau.</li><li>Chấm <b>5V +</b> của V713 → chân giữa công tắc. Chân bên của công tắc → <b>thanh 5V</b>.</li><li>Chấm <b>5V −</b> của V713 → <b>thanh GND</b> (không qua công tắc).</li></ul>`},
@@ -405,7 +405,7 @@ function go(i,v){ cur=i; if(v) vw=v; const st=S[i]; const final=st.sh==='all';
   if(parts.pcb.label===null){const d=document.createElement('div');d.className='lbl';d.innerHTML='Cụm PCB + board + V713<small>đặt xuống sàn, 4 ốc M2</small>';const l=new CSS2DObject(d);l.position.set(0,30,0);parts.pcb.obj.add(l);parts.pcb.label=l;l.visible=vw==='A'&&!!st.move;}
   parts.tft.obj.userData.scr.material.map=final?eyeTex:null; parts.tft.obj.userData.scr.material.emissiveMap=final?eyeTex:null; parts.tft.obj.userData.scr.material.emissive.set(final?0xffffff:0x000000); parts.tft.obj.userData.scr.material.emissiveIntensity=final?.9:0; parts.tft.obj.userData.scr.material.color.set(final?0xffffff:0x04070b); parts.tft.obj.userData.scr.material.needsUpdate=true;
   const wireOnly=!Object.values(parts).some(p=>!p.shell&&p.step===i);
-  for(const w of wires){ const vis=w.only?(w.step===i):(i===0||final||w.step<i||(w.step===i&&(vw==='B'||wireOnly))); w.g.visible=vis; for(const c of w.chips) c.visible=!final&&w.step===i&&vw==='B'; }
+  for(const w of wires){ const vis=w.only?(w.step===i):final?(w.step===21):(w.step<i||(w.step===i&&(vw==='B'||wireOnly))); w.g.visible=vis; for(const c of w.chips) c.visible=!final&&w.step===i&&vw==='B'; }
   for(const a of arrows) a.g.visible=false;
   arrowsFor(i);
   const c=vw==='A'?st.A:st.B; camFrom=cam.position.clone(); tgtFrom=ctl.target.clone(); camTo=V(...c[0]); tgtTo=V(...c[1]); animT=SHOT?1:0;
