@@ -88,8 +88,8 @@ S += [Paragraph('QBK-Robo Wall-E', TITLE), Paragraph('Hướng dẫn lắp và h
       Spacer(1, 6),
       tbl(['Mục', 'Nội dung', 'Trang'], [
           ['1', 'Danh sách đồ', '2'], ['2', 'Sơ đồ nối dây và nguồn', '3–4'], ['3', 'Bảng chân, điền trang cấu hình', '5'],
-          ['4', 'Nạp firmware', '6'], ['5', 'Lắp khung theo sách Droid-E3D', '6'], ['6', 'Các bước lắp và hàn (ảnh 3D)', '7–11'],
-          ['7', 'Kiểm tra và xử lý sự cố', '12']], [40, 400, 75]),
+          ['4', 'Nạp firmware', '6'], ['5', 'Lắp khung theo sách Droid-E3D', '6'], ['6', 'Các bước lắp và hàn (22 bước, ảnh 3D)', '7–17'],
+          ['7', 'Kiểm tra và xử lý sự cố', '18']], [40, 400, 75]),
       PageBreak()]
 
 # ---------- 1. Danh sách đồ ----------
