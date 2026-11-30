@@ -229,19 +229,19 @@ drawBoard('figT1',{
   hdr:[[1,'G',3],[1,'H',3],[1,'I',3],[1,'J',3],[1,'K',3]],
   pins:[...J3.map((n,i)=>[J3C,ROWS[i+4],n==='G'?'GND':n]),...J1.map((n,i)=>[J1C,ROWS[i+4],n==='RST'?'EN':n,'end'])],
   left:[[1,'G','servo bánh trái · GPIO1'],[1,'H','servo bánh phải · GPIO2'],[1,'I','servo tay trái · GPIO42'],[1,'J','servo tay phải · GPIO41'],[1,'K','servo cổ · GPIO12'],[4,'U','← nút chạm I/O (GPIO21)'],[1,'B','tụ 470 µF (chân dài → cột 2)'],[1,'C','← tấm 2: 5V vào 2C · GND vào 1C'],[1,'E','cột 1 = GND · cột 2 = 5V','#bbb']],
-  right:[[16,'G','← mic WS (4)'],[16,'H','← mic SCK (5)'],[16,'I','← mic SD (6)'],[16,'J','→ tấm 2 DIN (7)'],[16,'K','→ tấm 2 BCLK (15)'],[16,'L','→ tấm 2 LRC (16)'],[16,'M','← TOF SDA (17)'],[16,'N','← màn RST (18)'],[16,'O','← màn DC (8)'],[16,'P','← TOF SCL (3)'],[16,'R','← màn SCL (9)'],[16,'S','← màn SDA (10)'],[16,'T','← tấm 2 đo pin (11)'],[16,'U','→ dây sang servo cổ 3K (12)'],[16,'V','← màn BLK (13)'],[16,'W','← màn CS (14)'],[15,'C','3V3 (cột 15, hàng A–D) → màn, mic, TOF, chạm','#f08a24'],[18,'E','cột 18 = GND → màn, mic, TOF, chạm','#bbb']],
+  right:[[16,'G','← mic WS (4)'],[16,'H','← mic SCK (5)'],[16,'I','← mic SD (6)'],[16,'J','→ tấm 2 2G DIN (7)'],[16,'K','→ tấm 2 2H BCLK (15)'],[16,'L','→ tấm 2 2I LRC (16)'],[16,'M','← TOF SDA (17)'],[16,'N','← màn RST (18)'],[16,'O','← màn DC (8)'],[16,'P','← TOF SCL (3)'],[16,'R','← màn SCL (9)'],[16,'S','← màn SDA (10)'],[16,'T','← tấm 2 đo pin (11)'],[16,'U','→ dây sang servo cổ 3K (12)'],[16,'V','← màn BLK (13)'],[16,'W','← màn CS (14)'],[15,'C','3V3 (cột 15, hàng A–D) → màn, mic, TOF, chạm','#f08a24'],[18,'E','cột 18 = GND → màn, mic, TOF, chạm','#bbb']],
 });
 drawBoard('figT2',{
   rails:[[17,'A','X','#d83a2e'],[18,'A','X','#2a2a2a']],
   foot:[{c0:3,c1:10,r0:'B',r1:'J',col:'#1d3a8a',op:.6,t:'MAX98357A',ty:'bottom'}],
-  wires:[[[[3,'H'],[3,'H-.45'],[18,'H-.45'],[18,'H']],'#cfcfcf'],[[[3,'I'],[3,'I-.45'],[17,'I-.45'],[17,'I']],'#ff6b5e'],[[[8,'V'],[8,'V-.45'],[18,'V-.45'],[18,'V']],'#cfcfcf']],
-  bridges:[['C',2,3],['D',2,3],['E',2,3],['N',5,6],['R',6,8],['V',7,8]],
+  wires:[[[[3,'D'],[3,'D-.45'],[18,'D-.45'],[18,'D']],'#cfcfcf'],[[[3,'C'],[3,'C-.45'],[17,'C-.45'],[17,'C']],'#ff6b5e'],[[[8,'V'],[8,'V-.45'],[18,'V-.45'],[18,'V']],'#cfcfcf']],
+  bridges:[['G',2,3],['H',2,3],['I',2,3],['N',5,6],['R',6,8],['V',7,8]],
   res:[[6,'N','R'],[7,'R','V']],
   caps:[[17,'K']],
-  hdr:[[9,'E',1],[10,'E',1]],
-  pins:[[3,'C','LRC'],[3,'D','BCLK'],[3,'E','DIN'],[3,'F','GAIN'],[3,'G','SD'],[3,'H','GND'],[3,'I','Vin']],
-  left:[[2,'C','← tấm 1 LRC (16L)'],[2,'D','← tấm 1 BCLK (16K)'],[2,'E','← tấm 1 DIN (16J)'],[5,'N','← pin + (từ chấm B+ của V713)'],[8,'R','→ tấm 1 16T (GPIO11, đo pin)']],
-  right:[[18,'A','→ tấm 1: 17A → 2C (5V) · 18A → 1C (GND)'],[10,'E','cọc vít + − trên ampli → loa','#9fc3ff'],[18,'K','tụ 470 µF (chân dài → cột 17)'],[18,'U','đèn Edison: + vào 17U · − vào 18U'],[18,'X','← công tắc 5V (17X) · V713 5V− (18X)'],[18,'M','cột 17 = 5V · cột 18 = GND','#bbb']],
+  hdr:[[9,'F',1],[9,'E',1]],
+  pins:[[3,'C','Vin'],[3,'D','GND'],[3,'E','SD'],[3,'F','GAIN'],[3,'G','DIN'],[3,'H','BCLK'],[3,'I','LRC']],
+  left:[[2,'I','← tấm 1 LRC (16L)'],[2,'H','← tấm 1 BCLK (16K)'],[2,'G','← tấm 1 DIN (16J)'],[5,'N','← pin + (từ chấm B+ của V713)'],[8,'R','→ tấm 1 16T (GPIO11, đo pin)']],
+  right:[[18,'A','→ tấm 1: 17A → 2C (5V) · 18A → 1C (GND)'],[9,'E','cọc vít + − trên ampli → loa','#9fc3ff'],[18,'K','tụ 470 µF (chân dài → cột 17)'],[18,'U','đèn Edison: + vào 17U · − vào 18U'],[18,'X','← công tắc 5V (17X) · V713 5V− (18X)'],[18,'M','cột 17 = 5V · cột 18 = GND','#bbb']],
 });
 const T1=[
  ['Hàng chân board','Hàn 2 thanh header vào board (nhựa đen ở mặt dưới board). Cắm như ảnh: ăng-ten về hàng A, USB về hàng X. Hàng TX…GND ở <b>cột 5</b>, hàng 3V3…5V ở <b>cột 15</b>, từ hàng E tới hàng X. Hàn 40 chân.'],
@@ -259,9 +259,9 @@ const T1=[
  ['2C · 1C','Dây 5V và GND từ tấm 2 (17A, 18A) vào đây.'],
 ];
 const T2=[
- ['Ampli: 7 chân ở cột 3, hàng C → I','Thứ tự LRC, BCLK, DIN, GAIN, SD, GND, Vin. Đối chiếu chữ in trên mạch, nếu khác thứ tự thì theo chữ in.'],
- ['Cầu 2–3 hàng C, D, E','Dây từ tấm 1: 16L (GPIO16) vào 2C, 16K (GPIO15) vào 2D, 16J (GPIO7) vào 2E.'],
- ['Dây 3H → 18H · dây 3I → 17I','GND ampli vào thanh GND, Vin ampli vào thanh 5V. GAIN, SD để trống.'],
+ ['Ampli: 7 chân ở cột 3, hàng C → I','Header ampli quay về cột 3, thân ampli về phía cột 4–10: 3C Vin · 3D GND · 3E SD · 3F GAIN · 3G DIN · 3H BCLK · 3I LRC. Đối chiếu chữ in trước khi hàn.'],
+ ['Cầu 2–3 hàng G, H, I','Dây từ tấm 1: 16J (GPIO7) vào 2G (DIN), 16K (GPIO15) vào 2H (BCLK), 16L (GPIO16) vào 2I (LRC).'],
+ ['Dây 3D → 18D · dây 3C → 17C','GND ampli vào thanh GND, Vin ampli vào thanh 5V. GAIN, SD để trống.'],
  ['Cột 17, 18 (A→X)','Thanh 5V và GND. Dây 17A → tấm 1 2C, dây 18A → tấm 1 1C.'],
  ['Trở 1: 6N–6R · trở 2: 7R–7V','Cầu thiếc 5N–6N, 6R–8R, 7V–8V. Dây từ chấm B+ V713 vào 5N. Dây 8R → tấm 1 16T (GPIO11). Dây 8V → 18V.'],
  ['Tụ 17K–18K','Chân dài (+) vào 17K.'],

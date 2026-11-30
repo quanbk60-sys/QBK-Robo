@@ -129,7 +129,7 @@ S += [Paragraph('3 · Tấm 1: board ESP32 + 5 servo', H1),
       ], [170, 345], bold_first=True),
       Paragraph('Dây đi xa (tấm 1)', H2),
       tbl(['Lỗ', 'GPIO', 'Dây tới'], [
-          ['16G · 16H · 16I', '4 · 5 · 6', 'Mic WS · SCK · SD'], ['16J · 16K · 16L', '7 · 15 · 16', 'Tấm 2: 2E (DIN) · 2D (BCLK) · 2C (LRC)'],
+          ['16G · 16H · 16I', '4 · 5 · 6', 'Mic WS · SCK · SD'], ['16J · 16K · 16L', '7 · 15 · 16', 'Tấm 2: 2G (DIN) · 2H (BCLK) · 2I (LRC)'],
           ['16M · 16P', '17 · 3', 'TOF050C SDA · SCL'], ['16R · 16S · 16O', '9 · 10 · 8', 'Màn SCL · SDA · DC'],
           ['16N · 16W · 16V', '18 · 14 · 13', 'Màn RST · CS · BLK'], ['16T', '11', 'Tấm 2: 8R (đo pin)'],
           ['4U', '21', 'Nút chạm I/O'], ['15A–15D · cột 18', '3V3 · GND', 'VDD/VCC/VIN và GND của màn, mic, TOF, nút chạm'],
@@ -138,9 +138,9 @@ S += [Paragraph('3 · Tấm 1: board ESP32 + 5 servo', H1),
       Paragraph('4 · Tấm 2: ampli + đo pin + nguồn', H1),
       img('tam-2.jpg', maxh=470), Spacer(1, 4),
       tbl(['Mối hàn (mặt dưới)', 'Làm gì'], [
-          ['Ampli: 7 chân ở cột 3, hàng C→I', 'Thứ tự LRC, BCLK, DIN, GAIN, SD, GND, Vin. Đối chiếu chữ in trên mạch, khác thứ tự thì theo chữ in.'],
-          ['Cầu 2–3 hàng C, D, E', 'Dây từ tấm 1: 16L → 2C (LRC), 16K → 2D (BCLK), 16J → 2E (DIN).'],
-          ['Dây 3H → 18H · dây 3I → 17I', 'GND ampli vào thanh GND, Vin vào thanh 5V. GAIN, SD để trống.'],
+          ['Ampli: 7 chân ở cột 3, hàng C→I', 'Header quay về cột 3, thân ampli về cột 4–10: 3C Vin · 3D GND · 3E SD · 3F GAIN · 3G DIN · 3H BCLK · 3I LRC.'],
+          ['Cầu 2–3 hàng G, H, I', 'Dây từ tấm 1: 16J → 2G (DIN), 16K → 2H (BCLK), 16L → 2I (LRC).'],
+          ['Dây 3D → 18D · dây 3C → 17C', 'GND ampli vào thanh GND, Vin vào thanh 5V. GAIN, SD để trống.'],
           ['Cột 17 · 18 (A→X)', 'Thanh 5V, GND. Dây 17A → tấm 1 2C, dây 18A → tấm 1 1C.'],
           ['Trở 1: 6N–6R · trở 2: 7R–7V', 'Cầu 5N–6N, 6R–8R, 7V–8V. Dây từ chấm B+ V713 vào 5N. Dây 8R → tấm 1 16T. Dây 8V → 18V.'],
           ['Tụ 17K–18K', 'Chân dài (+) vào 17K.'],
@@ -185,18 +185,36 @@ S += [Paragraph('7 · Trang cấu hình firmware', H1),
       note('Thứ tự bấm', 'đổi siêu âm, WS2812 về "không lắp", chân chạm 21 → <b>Chỉ lưu</b> → ô "Chân đo áp" hiện GPIO 11, chọn 11 → chọn chip màn → <b>LƯU &amp; KHỞI ĐỘNG LẠI</b>.'),
       Spacer(1, 4),
       note('Cảm biến khoảng cách', 'trang ghi VL53L0X, TOF050C là VL6180X. Có thể vẫn đo được. Không được thì robot vẫn chạy, chỉ mất tự tránh vật cản.', WARN),
-      Spacer(1, 10),
-      Paragraph('8 · Thứ tự hàn, hàn tới đâu thử tới đó', H1),
-      bullets(['<b>Header</b> vào board (2 thanh 20 chân), TOF050C, ampli, mic; màn dùng hàng chân cong; cọc vít xanh vào ampli.',
-               '<b>Tấm 1</b>: board (cột 5 và 15), thanh 5V/GND (cột 2, 1, 18), thanh 3V3 (cột 15, A–E). Cắm USB: đèn ON sáng, vào được trang cấu hình.',
-               '<b>Màn</b>: 6 dây tín hiệu + 3V3 + GND, chọn chip ST7735. Cắm USB: màn lên hình.',
-               '<b>Tấm 2</b>: ampli, loa, 5 dây sang tấm 1. <b>Mic</b>. Cắm USB: nói chuyện được.',
-               '<b>TOF050C, nút chạm</b>, đổi 5 ô trên trang cấu hình.',
-               '<b>Nguồn</b>: đo đế pin và V713, hàn pin, công tắc, cầu chia, tụ, đèn Edison.',
-               '<b>Servo</b> (khi về): cắm vào header cột 1–2–3, dây nâu ra cột 1. Bật nguồn cho servo về giữa rồi mới bắt vít cần.']),
-      Spacer(1, 4),
-      note('Mỗi lần hàn thêm', 'rút USB, gạt công tắc TẮT. Không cấp cùng lúc 5V từ pin và từ USB.', WARN),
       PageBreak()]
+
+# ---------- 8. 28 bước hàn (hình 3D, nội dung lấy từ han-pcb-3d.html) ----------
+import re
+_src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'han-pcb-3d.html'), encoding='utf-8').read()
+STEPS = re.findall(r"\{g:'([^']*)',t:'([^']*)'.*?h:`(.*?)`\}", _src, re.S)
+def conv(h):
+    out = []; warn = re.findall(r'<div class="warn">(.*?)</div>', h, re.S); h = re.sub(r'<div class="warn">.*?</div>', '', h, flags=re.S)
+    intro = h.split('<ul>')[0].strip()
+    if intro: out.append(Paragraph(intro, P))
+    items = re.findall(r'<li>(.*?)</li>', h, re.S)
+    if items: out.append(bullets(items))
+    for w in warn: out += [Spacer(1, 3), note('Lưu ý', w, WARN)]
+    return out
+def pair(i):
+    cells = [[img(f'h{i}A.jpg', width=253), img(f'h{i}B.jpg', width=253)]]
+    t = Table(cells, colWidths=[257, 257]); t.setStyle(TableStyle([('LEFTPADDING', (0, 0), (-1, -1), 2), ('RIGHTPADDING', (0, 0), (-1, -1), 2), ('TOPPADDING', (0, 0), (-1, -1), 1), ('BOTTOMPADDING', (0, 0), (-1, -1), 1)]))
+    return t
+S += [Paragraph('8 · 28 bước hàn (hình 3D)', H1),
+      Paragraph('Mỗi bước 2 hình chụp từ mô hình 3D <b>han-pcb-3d.html</b> (mở bằng trình duyệt để xoay, phóng to). '
+                'Đồ của bước đang làm tô cam nhẹ và có nhãn: nhãn đen = chân module, nhãn cam = lỗ trên tấm. '
+                'Hình "mặt dưới" là tấm đã lật ngang như khi cầm hàn: <b>cột 1 nằm bên phải</b>. Hàn tới đâu kiểm tra tới đó; mỗi lần hàn thêm thì rút USB, tắt công tắc.', P)]
+group = None
+for i, (g, t, h) in enumerate(STEPS):
+    if i == 0: continue
+    blk = []
+    if g != group: group = g; blk.append(Paragraph(g, SUB))
+    blk += [Paragraph(t, H2), pair(i), Spacer(1, 3)] + conv(h) + [Spacer(1, 8)]
+    S.append(KeepTogether(blk))
+S.append(PageBreak())
 
 # ---------- 9. Sự cố ----------
 S += [Paragraph('9 · Xử lý sự cố', H1),

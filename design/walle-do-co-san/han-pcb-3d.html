@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wall-E Hàn PCB 3D</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
+<style>
+:root{--bg:#f1efe9;--surface:#fff;--surface-2:#f7f5f0;--ink:#1b2128;--muted:#5d6670;--line:#d9d5cc;--accent:#c9741c;--accent-soft:#fbe9d3;--warn:#b4541f;
+  --f-display:"Barlow Semi Condensed","Arial Narrow",system-ui,sans-serif;--f-body:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14171b;--surface:#1b2026;--surface-2:#20262d;--ink:#e7e9eb;--muted:#9ba5ae;--line:#2e353d;--accent:#f0a24a;--accent-soft:#3a2b19;--warn:#f08a5a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#14171b;--surface:#1b2026;--surface-2:#20262d;--ink:#e7e9eb;--muted:#9ba5ae;--line:#2e353d;--accent:#f0a24a;--accent-soft:#3a2b19;--warn:#f08a5a;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.55}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 390px;min-height:100vh}
+#view{position:relative;min-height:60vh;background:radial-gradient(ellipse at 50% 35%,#fdfcf9 0%,#ebe7de 60%,#d9d4c9 100%);overflow:hidden}
+#view canvas{display:block;width:100%;height:100%}
+.lbl{font:600 12px var(--f-body);color:#1b2128;background:rgba(255,255,255,.95);border:1.5px solid #c9741c;border-radius:7px;padding:3px 8px;white-space:nowrap;pointer-events:none;box-shadow:0 2px 6px rgba(0,0,0,.18)}
+.lbl small{display:block;font-weight:500;color:#7a4a14;font-size:11px}
+.pinl{font:700 10.5px ui-monospace,Menlo,Consolas,monospace;color:#fff;background:rgba(27,33,40,.88);border-radius:4px;padding:1px 5px;white-space:nowrap;pointer-events:none}
+.pinl.g{background:#9a4f0e}
+.side{background:var(--surface);border-left:1px solid var(--line);padding:20px 20px 28px;overflow-y:auto;max-height:100vh}
+.eyebrow{font:600 11.5px var(--f-body);letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+h1{font-family:var(--f-display);font-size:30px;line-height:1.05;margin:4px 0 12px}
+.steps{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:12px}
+.steps button{font:600 12.5px var(--f-body);min-width:34px;height:32px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:7px;cursor:pointer}
+.steps button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.views{display:flex;gap:6px;margin-bottom:12px}
+.views button{flex:1;font:600 13.5px var(--f-body);height:36px;border-radius:8px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);cursor:pointer}
+.views button.on{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.grp{font:600 12px var(--f-body);color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+h2{font-family:var(--f-display);font-size:25px;margin:2px 0 6px}
+.stxt ul{margin:6px 0 0;padding-left:20px} .stxt li{margin:4px 0}
+.stxt b{color:var(--accent)}
+.warn{border-left:3px solid var(--warn);padding:8px 10px;background:var(--accent-soft);border-radius:0 6px 6px 0;margin-top:10px;font-size:14px}
+.nav{display:flex;gap:8px;margin-top:16px}
+.nav button{flex:1;font:600 14px var(--f-body);height:40px;border-radius:8px;border:1px solid var(--accent);background:var(--surface);color:var(--accent);cursor:pointer}
+.nav button.pri{background:var(--accent);color:#fff}
+.nav button:disabled{opacity:.4;cursor:default}
+.hint{font-size:12.5px;color:var(--muted);margin-top:12px}
+body.shot .side{display:none} body.shot .app{grid-template-columns:1fr} body.shot #view{height:100vh}
+@media (max-width:860px){.app{grid-template-columns:1fr}.side{border-left:0;border-top:1px solid var(--line);max-height:none}#view{height:62vh}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body>
+<div class="app">
+  <div id="view"></div>
+  <aside class="side">
+    <div class="eyebrow">2 tấm PCB 18 × 24 · firmware DB-Wall-E Custom GPIO</div>
+    <h1>QBK-Robo Wall-E · hàn mạch 3D</h1>
+    <div class="steps" id="stepBtns"></div>
+    <div class="views"><button id="vA" class="on">Hình A</button><button id="vB">Hình B</button></div>
+    <div class="grp" id="sGrp"></div>
+    <h2 id="sTitle"></h2>
+    <div class="stxt" id="sText"></div>
+    <div class="nav"><button id="prev">← Bước trước</button><button id="next" class="pri">Bước sau →</button></div>
+    <p class="hint">Gọi lỗ theo cột-hàng (5E = cột 5 hàng E). Tấm đặt như ảnh: hàng A phía mình, cột 1 bên trái. Hình "mặt dưới" là tấm đã lật ngang: cột 1 nằm bên phải. Đồ của bước đang xem tô cam nhẹ và có nhãn; nhãn đen = chân module, nhãn cam = lỗ trên tấm. Kéo để xoay, chụm 2 ngón để phóng to.</p>
+  </aside>
+</div>
+<script type="module">
+
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+
+const qs=new URLSearchParams(location.search); const SHOT=qs.has('shot'); if(SHOT) document.body.classList.add('shot');
+const view=document.getElementById('view');
+const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true,alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2)); renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.05;
+renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+view.appendChild(renderer.domElement);
+const lr=new CSS2DRenderer(); Object.assign(lr.domElement.style,{position:'absolute',inset:'0',pointerEvents:'none'}); view.appendChild(lr.domElement);
+const scene=new THREE.Scene();
+scene.environment=new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(),0.04).texture;
+const cam=new THREE.PerspectiveCamera(32,1,1,5000);
+const ctl=new OrbitControls(cam,renderer.domElement); ctl.enableDamping=true;
+scene.add(new THREE.HemisphereLight(0xffffff,0xb8b0a0,.35));
+const sun=new THREE.DirectionalLight(0xfff6ea,1.6); sun.position.set(160,320,220); sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048); Object.assign(sun.shadow.camera,{left:-220,right:220,top:220,bottom:-220,near:50,far:900}); sun.shadow.bias=-0.0004; sun.shadow.radius=4;
+scene.add(sun);
+const V=(x,y,z)=>new THREE.Vector3(x,y,z);
+
+/* ================= tiện ích hình khối ================= */
+const M=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.55,metalness:.05},o));
+const metal=c=>M(c,{metalness:.85,roughness:.28});
+const box=(w,h,d,m)=>new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);
+const rbox=(w,h,d,r,m)=>new THREE.Mesh(new RoundedBoxGeometry(w,h,d,3,r),m);
+const cyl=(r,h,m,seg=32,r2)=>new THREE.Mesh(new THREE.CylinderGeometry(r,r2??r,h,seg),m);
+const at=(o,x,y,z)=>{o.position.set(x,y,z);return o;};
+const rot=(o,x,y,z)=>{o.rotation.set(x,y,z);return o;};
+const G=(...ch)=>{const g=new THREE.Group();ch.forEach(c=>g.add(c));return g;};
+function canvasTex(wmm,dmm,s,draw,alpha){const c=document.createElement('canvas');c.width=Math.max(8,Math.round(wmm*s));c.height=Math.max(8,Math.round(dmm*s));const g=c.getContext('2d');g.scale(c.width/wmm,c.height/dmm);draw(g,wmm,dmm);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t;}
+// tấm in nằm ngang: x canvas → x thế giới, y canvas → +z thế giới
+function decal(wmm,dmm,draw,o={}){const t=canvasTex(wmm,dmm,o.s||16,draw);const m=new THREE.Mesh(new THREE.PlaneGeometry(wmm,dmm),new THREE.MeshStandardMaterial({map:t,roughness:o.rough??.55,metalness:o.metal??0,transparent:!!o.alpha,alphaTest:o.alpha?.5:0,emissive:o.emissive?0xffffff:0,emissiveMap:o.emissive?t:null,emissiveIntensity:o.emissive||0}));m.rotation.x=-Math.PI/2;return m;}
+const F='"DejaVu Sans","Be Vietnam Pro",Arial,sans-serif';
+const txt=(g,s,x,y,size,col='#fff',align='center',bold=true,rotDeg=0)=>{g.save();g.translate(x,y);if(rotDeg)g.rotate(rotDeg*Math.PI/180);g.fillStyle=col;g.font=`${bold?'bold ':''}${size}px ${F}`;g.textAlign=align;g.textBaseline='middle';g.fillText(s,0,0);g.restore();};
+const pad=(g,x,y,r=0.85,col='#d9b45a')=>{g.fillStyle=col;g.beginPath();g.arc(x,y,r,0,7);g.fill();g.fillStyle='#2a2a2a';g.beginPath();g.arc(x,y,r*.42,0,7);g.fill();};
+
+/* ================= module điện tử (nằm ngang, mặt in hướng +y) ================= */
+// mỗi module: group, userData.pins = {tên: Vector3 cục bộ}
+function pcbModule(w,d,h,color,draw,pins){const g=new THREE.Group();g.add(box(w,h,d,M(color,{roughness:.5})));const dc=decal(w,d,(c,W,D)=>{c.fillStyle=new THREE.Color(color).getStyle();c.fillRect(0,0,W,D);draw(c,W,D);});dc.position.y=h/2+.02;g.add(dc);g.userData.pins={};for(const k in pins){const [x,z]=pins[k];g.userData.pins[k]=V(x,h/2+.3,z);}return g;}
+const hdrPins=(g,list,y0,len=6)=>{for(const [x,z] of list){g.add(at(box(.64,len,.64,metal(0xd8b44a)),x,y0-len/2,z));g.add(at(box(2.5,2.5,2.5,M(0x161616)),x,y0-1.25,z));}};
+function cameraModule(){const g=new THREE.Group();g.add(box(8.5,4.5,8.5,M(0x1b1b1b)));g.add(at(cyl(3,2.5,M(0x0b0b0b)),0,3.4,0));g.add(at(cyl(2,.4,M(0x2a3a55,{metalness:.4,roughness:.1})),0,4.7,0));g.add(at(box(8,.25,32,M(0xc8962e,{roughness:.4})),0,-2.2,19));return g;}
+function femaleHeader(n){const g=new THREE.Group();g.add(box(2.54,8.5,2.54*n,M(0x121212)));const d=decal(2.54,2.54*n,(c,W,D)=>{c.fillStyle='#121212';c.fillRect(0,0,W,D);for(let i=0;i<n;i++){c.fillStyle='#000';c.fillRect(.75,i*2.54+.75,1.04,1.04);}});d.position.y=4.27;g.add(d);return g;}
+function perfboard(){const g=new THREE.Group();g.add(box(70,1.6,50,M(0x1d6b37)));const d=decal(70,50,(c,W,D)=>{c.fillStyle='#1f7a3d';c.fillRect(0,0,W,D);for(let x=1.5;x<W;x+=2.54)for(let y=1.4;y<D;y+=2.54){c.fillStyle='#cfd3d6';c.beginPath();c.arc(x,y,.82,0,7);c.fill();c.fillStyle='#14361f';c.beginPath();c.arc(x,y,.36,0,7);c.fill();}},{s:14});d.position.y=.82;g.add(d);
+  for(const [x,z] of [[-32,-22],[32,-22],[-32,22],[32,22]]){g.add(at(cyl(1.6,1.7,M(0x14361f)),x,0,z));g.add(at(cyl(2.2,2.5,metal(0xcfa84a),6),x,-2,z));}return g;}
+function tft(){ // ngang 58 × 35, chân bên trái
+  const N=['GND','VDD','SCL','SDA','RST','DC','CS','BLK']; const pins={}; N.forEach((n,i)=>pins[n]=[-26.4,-8.9+i*2.54]);
+  const g=pcbModule(58,35,1.6,0x1f4fa0,(c,W,D)=>{N.forEach((n,i)=>{const y=D/2-8.9+i*2.54;pad(c,W/2-26.4,y,.9);txt(c,n,W/2-24.6,y,1.3,'#fff','left');});txt(c,'1.8" 128X160 RGB_TFT',W/2+4,D-2,1.5,'#fff');},pins);
+  g.add(at(box(45,1.4,32,M(0x101418,{roughness:.15,metalness:.2})),4,1.5,0)); g.add(at(box(46,.8,33.2,metal(0xb0b4b8)),4,.9,0));
+  const scr=decal(40,30,(c,W,D)=>{c.fillStyle='#04070b';c.fillRect(0,0,W,D);},{}); scr.position.set(4,2.23,-.4); g.add(scr); g.userData.scr=scr;
+  hdrPins(g,N.map((n,i)=>[-26.4,-8.9+i*2.54]),-.8,7); return g;}
+function eyesTex(){return canvasTex(40,30,16,(c,W,D)=>{c.fillStyle='#03060a';c.fillRect(0,0,W,D);for(const y of [8,22]){const x=17;c.fillStyle='#f4f8ff';c.beginPath();c.arc(x,y,5.6,0,7);c.fill();c.fillStyle='rgba(120,200,255,.35)';c.beginPath();c.arc(x,y,6.8,0,7);c.fill();c.fillStyle='#f4f8ff';c.beginPath();c.arc(x,y,5.6,0,7);c.fill();}});}
+function maxAmp(){ const N=['LRC','BCLK','DIN','GAIN','SD','GND','Vin']; const pins={}; N.forEach((n,i)=>pins[n]=[-7.62+i*2.54,7.6]); pins['+']=[3,-6]; pins['-']=[-3,-6];
+  const g=pcbModule(17.8,19.3,1.6,0x1d3a8a,(c,W,D)=>{N.forEach((n,i)=>{const x=W/2-7.62+i*2.54;pad(c,x,D/2+7.6,.85);txt(c,n,x,D/2+5.3,.95,'#fff','center',true,-90);});txt(c,'MAX98357A',W/2,D/2+.6,1.25,'#fff');txt(c,'I2S Amp',W/2,D/2+2.3,1.1,'#fff');txt(c,'−',W/2-3,D/2-1.6,1.6,'#fff');txt(c,'+',W/2+3,D/2-1.6,1.6,'#fff');},pins);
+  g.add(at(box(3,1,3,M(0x111111)),0,1.3,-1)); const tb=at(box(10,8.2,7.4,M(0x2f74c8,{roughness:.45})),0,4.9,-5.6); g.add(tb);
+  for(const sx of [-1,1]){g.add(at(cyl(1.3,.6,metal(0xc8c8c8)),sx*2.5,9.1,-5.6));g.add(at(box(2.4,.3,.5,M(0x666666)),sx*2.5,9.45,-5.6));}
+  g.userData.pins['+']=V(2.5,8,-9.3); g.userData.pins['-']=V(-2.5,8,-9.3); return g;}
+function inmp441(){ const pins={SCK:[-2.54,-3.6],WS:[0,-3.6],'L/R':[2.54,-3.6],SD:[-2.54,3.6],VDD:[0,3.6],GND:[2.54,3.6]};
+  const g=new THREE.Group(); g.add(cyl(7.2,1.6,M(0x161616)));
+  const d=decal(15,15,(c,W,D)=>{c.fillStyle='#161616';c.beginPath();c.arc(W/2,D/2,7.2,0,7);c.fill();for(const k in pins){const [x,z]=pins[k];pad(c,W/2+x,D/2+z,.85);txt(c,k,W/2+x,D/2+z+(z<0?-2.1:2.1),1.05,'#fff');}txt(c,'INMP441',W/2,D/2,1.1,'#bbb');},{alpha:true});
+  d.position.y=.82; g.add(d); g.add(at(box(3.5,1,2.6,metal(0xb8bcc0)),0,-1.3,0));
+  g.userData.pins={}; for(const k in pins) g.userData.pins[k]=V(pins[k][0],1.1,pins[k][1]); return g;}
+function tof050c(){ const N=['VIN','GND','SDA','SCL','INT','SHUT']; const pins={}; N.forEach((n,i)=>pins[n]=[-9.2,-6.35+i*2.54]);
+  const g=pcbModule(22,18,1.6,0x131416,(c,W,D)=>{N.forEach((n,i)=>{const y=D/2-6.35+i*2.54;pad(c,W/2-9.2,y,.85);txt(c,n,W/2-7.6,y,1.1,'#fff','left');});txt(c,'TOF050C',W/2+4,D-2,1.2,'#bbb');c.fillStyle='#d9d9d9';c.beginPath();c.arc(W-2.8,2.8,1.6,0,7);c.fill();},pins);
+  g.add(at(box(4.8,1.2,2.8,M(0x050505,{roughness:.15})),4,1.4,0)); g.add(at(box(1,.3,1,M(0x334455,{roughness:.05,metalness:.5})),3.2,2.1,0)); g.add(at(box(1,.3,1,M(0x553333,{roughness:.05,metalness:.5})),4.8,2.1,0));
+  return g;}
+function ttp223(){ const pins={GND:[-2.54,6],'I/O':[0,6],VCC:[2.54,6]};
+  const g=pcbModule(11,15,1.4,0xc0262b,(c,W,D)=>{c.strokeStyle='#fff';c.lineWidth=.3;c.beginPath();c.arc(W/2,D/2-1.5,4,0,7);c.stroke();txt(c,'TOUCH',W/2,D/2-1.5,1.3,'#fff');for(const k in pins){pad(c,W/2+pins[k][0],D/2+6,.8);txt(c,k,W/2+pins[k][0],D/2+4.3,.85,'#fff');}},pins); return g;}
+function v713(){ const pins={'B+':[-6,-9.6],'B-':[6,-9.6],'5V+':[-10.4,-1],'5V-':[-10.4,4],K:[-10.4,-7.6]};
+  const g=pcbModule(24,22,1.6,0x0f1012,(c,W,D)=>{for(const k in pins){const [x,z]=pins[k];c.fillStyle='#d9d9d9';c.beginPath();c.arc(W/2+x,D/2+z,1.25,0,7);c.fill();c.fillStyle='#555';c.beginPath();c.arc(W/2+x,D/2+z,.5,0,7);c.fill();}
+    txt(c,'+',W/2-6,D/2-7.2,1.6,'#fff');txt(c,'−',W/2+6,D/2-7.2,1.6,'#fff');txt(c,'5V',W/2-7.6,D/2+1.6,1.2,'#fff','left');txt(c,'+',W/2-7.8,D/2-1,1.3,'#fff','left');txt(c,'−',W/2-7.8,D/2+4,1.3,'#fff','left');txt(c,'K',W/2-8.2,D/2-7.6,1.2,'#fff','left');txt(c,'100',W/2+10,D/2-8,1,'#bbb');},pins);
+  g.add(at(box(6.6,3.2,6.6,M(0x1a1a1a)),-1,2.4,-2)); const ind=decal(6.4,6.4,(c,W,D)=>{c.fillStyle='#1a1a1a';c.fillRect(0,0,W,D);txt(c,'2R2',W/2,D/2-.9,1.4,'#ddd');txt(c,'1710',W/2,D/2+1.1,1.1,'#bbb');});ind.position.set(-1,4.02,-2);g.add(ind);
+  g.add(at(rbox(8.9,3.2,7.4,1.4,metal(0xbfc3c7)),0,2.4,8.6)); g.add(at(box(6.6,1.6,.4,M(0x111111)),0,2.4,12.3));
+  for(let i=0;i<4;i++) g.add(at(box(1.6,.6,.9,M(0x8fc8ff,{emissive:0x3a8aff,emissiveIntensity:.15})),9.6,1.1,-4+i*2.2));
+  for(const [x,z] of [[5,-3],[5,1],[2,5],[-5,5]]) g.add(at(box(2,1.2,1.2,M(0xb08d5a)),x,1.4,z));
+  return g;}
+function battery18650(){const g=new THREE.Group();const t=canvasTex(58,18,10,(c,W,D)=>{c.fillStyle='#2259c9';c.fillRect(0,0,W,D);txt(c,'BESTON 18650',W/2,6,3.2,'#fff');txt(c,'3300mAh  3.7V',W/2,11.5,2.6,'#e6eeff');c.fillStyle='#e8c84a';c.fillRect(0,D-2,W,1);});
+  const b=new THREE.Mesh(new THREE.CylinderGeometry(9.2,9.2,63,40,1,true),new THREE.MeshStandardMaterial({map:t,roughness:.35,metalness:.1})); b.rotation.x=Math.PI/2; g.add(b);
+  for(const s of [-1,1]){const cap=cyl(8.8,1.2,metal(0xcfd3d6));cap.rotation.x=Math.PI/2;cap.position.z=s*32;g.add(cap);} const tip=cyl(3,1.2,metal(0xd9dde0));tip.rotation.x=Math.PI/2;tip.position.z=33.2;g.add(tip); return g;}
+function holder(){const g=new THREE.Group();const m=M(0x1b1c1e,{roughness:.7});g.add(at(box(41,2,77,m),0,-9,0));for(const s of [-1,1]){g.add(at(box(41,14,2,m),0,-2,s*37.5));g.add(at(box(1.6,9,77,m),s*19.7,-4.5,0));}g.add(at(box(1.2,8,77,m),0,-5,0));
+  for(const sx of [-10,10]){const sp=new THREE.Mesh(new THREE.TorusKnotGeometry(2.4,.35,40,6,1,6),metal(0xd0d0d0));sp.position.set(sx,0,-35.2);g.add(sp);g.add(at(box(6,6,.6,metal(0xd0d0d0)),sx,0,35.6));}
+  for(const s of [-10,10]){const b=battery18650();b.position.set(s,0,-.6);b.rotation.y=s<0?0:Math.PI;g.add(b);} return g;}
+function servo(col,label){const g=new THREE.Group();const m=M(col,{roughness:.35,transparent:col===0x2a5bd7,opacity:.92});
+  g.add(rbox(11.8,22.7,22.5,.8,m)); g.add(at(box(11.8,2.5,32.5,m),0,3.9,0));
+  for(const s of [-1,1]){g.add(at(cyl(1.1,2.6,M(0x111111)),0,3.9,s*14.2));}
+  g.add(at(cyl(5.9,4,m),0,13.3,5.4)); g.add(at(cyl(3.2,4,m),0,13.3,-1)); g.add(at(cyl(2.4,3.2,M(0xf4f4f0)),0,16.6,5.4));
+  g.add(at(cyl(4.2,1.6,M(0xf6f6f2)),0,18.5,5.4)); g.add(at(cyl(.8,.6,metal(0x9a9a9a)),0,19.5,5.4));
+  const side=new THREE.Mesh(new THREE.PlaneGeometry(20,14),new THREE.MeshStandardMaterial({map:canvasTex(20,14,12,(c,W,D)=>{c.fillStyle='rgba(255,255,255,.92)';c.fillRect(0,0,W,D);txt(c,label,W/2,5,2.6,'#1b2128');txt(c,'9g · 5V',W/2,9.6,2.2,'#4a5058');}),roughness:.6}));
+  side.rotation.y=Math.PI/2; side.position.set(5.95,-2,0); g.add(side);
+  g.userData.cable=V(0,-6,-11.4); return g;}
+function capacitor(){const g=new THREE.Group();const t=canvasTex(26,13,12,(c,W,D)=>{c.fillStyle='#1f2f6a';c.fillRect(0,0,W,D);c.fillStyle='#c9d2e6';c.fillRect(0,0,4,D);txt(c,'−',2,D/2,2.6,'#1f2f6a');txt(c,'470µF',W/2+2,D/2-2,2.2,'#fff');txt(c,'16V',W/2+2,D/2+2,2,'#fff');});
+  g.add(new THREE.Mesh(new THREE.CylinderGeometry(4,4,12,32,1,true),new THREE.MeshStandardMaterial({map:t,roughness:.4}))); const top=at(cyl(4,.4,metal(0xc8ccd0)),0,6,0); g.add(top);
+  g.add(at(cyl(.3,4,metal(0xcccccc)),-1.3,-8,0)); g.add(at(cyl(.3,4,metal(0xcccccc)),1.3,-8,0)); return g;}
+function resistor(){const g=new THREE.Group();const b=new THREE.Mesh(new THREE.CapsuleGeometry(1.1,4.2,4,16),M(0xd7c49e));g.add(b);
+  [[-1.4,0x6b3d1f],[-.4,0x111111],[.6,0xe9c21a],[1.7,0xc9a64a]].forEach(([y,c])=>g.add(at(cyl(1.16,.45,M(c)),0,y,0)));
+  g.add(at(cyl(.25,4,metal(0xcccccc)),0,-4.3,0)); g.add(at(cyl(.25,4,metal(0xcccccc)),0,4.3,0)); return g;}
+function slideSwitch(){const g=new THREE.Group();g.add(box(8.6,3.6,4,M(0x161616)));g.add(at(box(8.8,3.8,.4,metal(0xc8ccd0)),0,0,2.1));g.add(at(box(1.8,3.4,2.2,M(0x2a2a2a)),1.2,0,3.6));for(const x of [-2.54,0,2.54])g.add(at(box(.6,4,.4,metal(0xcccccc)),x,-3.6,-1));return g;}
+function edison(){const g=new THREE.Group();g.add(new THREE.Mesh(new THREE.CylinderGeometry(5.2,5.2,30,28,1,true),M(0xffffff,{transparent:true,opacity:.28,roughness:.05,metalness:.1,side:THREE.DoubleSide})));
+  const fil=cyl(.9,24,M(0xff9a3a,{emissive:0xff8a20,emissiveIntensity:1.3}),12); g.add(fil); g.userData.fil=fil;
+  for(const s of [-1,1]){g.add(at(cyl(5.4,4,metal(0xb8bcc0)),0,s*16,0));g.add(at(cyl(.35,6,metal(0xcccccc)),0,s*21,0));} return g;}
+function speaker(){const g=new THREE.Group();g.add(rbox(28,5,40,4,M(0x1c1c1c,{roughness:.6})));  const cone=new THREE.Mesh(new THREE.SphereGeometry(1,32,12,0,Math.PI*2,0,Math.PI/2.4),M(0x2e2e2e,{roughness:.85}));cone.scale.set(10.5,2.2,16.5);cone.position.y=2.5;g.add(cone);
+  g.add(at(cyl(9,7,metal(0xc8ccd0)),0,-6,0)); g.add(at(cyl(3.2,1.2,M(0x444444)),0,4.6,0)); g.userData.pins={'+':V(-10,-1,18),'-':V(10,-1,18)}; return g;}
+function vom(){const g=new THREE.Group();g.add(rbox(46,14,82,5,M(0xf2b51c,{roughness:.6})));g.add(at(rbox(40,2,74,3,M(0x2b2b2b)),0,6.4,0));
+  const lcd=decal(30,15,(c,W,D)=>{c.fillStyle='#b9c4a6';c.fillRect(0,0,W,D);txt(c,'5.12',W/2+2,D/2+.5,9,'#1f2a1a','center',true);txt(c,'V⎓',W-3,D-2.5,2.6,'#1f2a1a');});lcd.position.set(0,7.5,-22);g.add(lcd);
+  g.add(at(cyl(10,3,M(0x1d1d1d)),0,8,8)); g.add(at(box(3,1.5,14,M(0xeeeeee)),0,9.8,8));
+  for(const [x,c] of [[-12,0x111111],[12,0xd83a2e]]) g.add(at(cyl(2.4,2,M(c)),x,8,32)); return g;}
+function usbCable(len=90){const g=new THREE.Group();g.add(rbox(10.5,5.5,22,2,M(0x1d1d1d)));g.add(at(rbox(8.2,2.4,6,1,metal(0xc8ccd0)),0,0,13.5));const c=cyl(2,len,M(0x1d1d1d),16);c.rotation.x=Math.PI/2;c.position.z=-11-len/2;g.add(c);return g;}
+
+/* ================= PCB 18 × 24 lỗ ================= */
+// Toạ độ trên tấm (local): cột c → x, hàng r → z. Hàng A phía trước (+z, phía người xem), X phía sau. Mặt trên y = 0, mặt dưới y = −1,6.
+const P=2.54, ROWS='ABCDEFGHIJKLMNOPQRSTUVWX', BOT=-1.6;
+const ri=r=>{if(typeof r==='number')return r; const m=r.match(/^([A-X])([+-][\d.]+)?$/); return ROWS.indexOf(m[1])+(m[2]?+m[2]:0);};
+const HX=c=>(c-9.5)*P, HZ=r=>(11.5-ri(r))*P;
+const hl=(c,r,y=0)=>V(HX(c),y,HZ(r));
+function pcbBoard(name){
+  const g=new THREE.Group(), W=50, D=70;
+  const body=box(W,1.6,D,M(0x1d6b37,{roughness:.5})); body.position.y=-.8; g.add(body);
+  const draw=mirror=>(c,Wc,Dc)=>{
+    const cx=x=>(mirror?-x:x)+W/2, cz=z=>z+D/2;
+    c.fillStyle='#1f7a3d';c.fillRect(0,0,Wc,Dc);
+    for(let col=1;col<=18;col++)for(let r=0;r<24;r++){const x=cx(HX(col)),y=cz(HZ(r));c.fillStyle='#d8dcdf';c.beginPath();c.arc(x,y,.92,0,7);c.fill();c.fillStyle='#0f2a18';c.beginPath();c.arc(x,y,.42,0,7);c.fill();}
+    for(let col=1;col<=18;col++)for(const r of [-1.45,24.45]){const x=cx(HX(col)),y=cz((11.5-r)*P);c.fillStyle='#d8dcdf';c.fillRect(x-.8,y-1.2,1.6,2.4);}
+    for(let col=1;col<=18;col++)for(const r of [-.62,23.62])txt(c,String(col).padStart(2,'0'),cx(HX(col)),cz((11.5-r)*P),1.05,'#f2fff5');
+    for(let r=0;r<24;r++)for(const xs of [-23.3,23.3])txt(c,ROWS[r],cx(xs),cz(HZ(r)),1.25,'#f2fff5');
+  };
+  const mk=(mirror)=>{const t=canvasTex(W,D,22,draw(mirror));const m=new THREE.Mesh(new THREE.PlaneGeometry(W,D),new THREE.MeshStandardMaterial({map:t,roughness:.5}));m.rotation.x=-Math.PI/2;return m;};
+  const top=mk(false); top.position.y=.012; g.add(top);
+  const bg=new THREE.Group(); bg.rotation.z=Math.PI; const bot=mk(true); bot.position.y=1.612; bg.add(bot); g.add(bg);
+  g.userData.name=name; return g;
+}
+
+/* ================= board ESP32-S3 (khoảng cách 2 hàng chân 10 lỗ) ================= */
+const J1=['3V3','EN','4','5','6','7','15','16','17','18','8','3','46','9','10','11','12','13','14','5V'];
+const J3=['TX','RX','1','2','42','41','40','39','38','37','36','35','0','45','48','47','21','20','19','GND'];
+const ZC=-5.1; // tâm board theo z (toạ độ tấm)
+function espDev(withHeaders){
+  const g=new THREE.Group(), L=53.4;
+  g.add(box(28,1.6,L,M(0x141518,{roughness:.5})));
+  const d=decal(28,L,(c,W,D)=>{c.fillStyle='#141518';c.fillRect(0,0,W,D);
+    for(let i=0;i<20;i++){const y=D/2+(HZ(i+4)-ZC); pad(c,W/2-12.7,y,.95); pad(c,W/2+12.7,y,.95);
+      txt(c,J3[i],W/2-10.9,y,1.25,J3[i]==='GND'?'#ffd27a':'#fff','left'); txt(c,J1[i],W/2+10.9,y,1.25,J1[i]==='3V3'||J1[i]==='5V'?'#ffd27a':'#fff','right');}
+    txt(c,'ESP32-S3  WROOM',W/2,D/2-14,1.5,'#e8e8e8'); txt(c,'BOOT',W/2-7,D/2-21,1,'#ddd'); txt(c,'EN/RST',W/2+7,D/2-21,1,'#ddd');
+  }); d.position.y=.82; g.add(d);
+  // module WROOM ở đầu ăng-ten (+z), ăng-ten chìa ra ngoài board
+  const mz=L/2-12.75+7; g.add(at(box(18,3.1,18,metal(0xc3c7cb)),0,2.35,mz-3.5));
+  const sd=decal(17,17,(c,W,D)=>{c.fillStyle='#c9cdd1';c.fillRect(0,0,W,D);txt(c,'ESP32-S3-N16R8',W/2,D-3,1.4,'#3a3f45');txt(c,'N16R8',W/2,4,1.6,'#3a3f45');},{metal:.6,rough:.35}); sd.position.set(0,3.92,mz-3.5); g.add(sd);
+  g.add(at(box(18,.9,7.5,M(0x0d0d0e)),0,1.2,mz+9.25));
+  // khe camera, 2 cổng USB-C ở đầu −z, nút, đèn
+  g.add(at(box(20,1.8,4.5,M(0xf1ede4)),0,1.7,-3)); g.add(at(box(19,.4,1.2,M(0x2a2a2a)),0,2.7,-4.3));
+  for(const sx of [-1,1]){g.add(at(rbox(8.9,3.2,7.4,1.4,metal(0xbfc3c7)),sx*7.5,2.4,-L/2-.6)); g.add(at(box(6.6,1.6,.4,M(0x111111)),sx*7.5,2.4,-L/2-4.3));
+    g.add(at(box(4.4,1.4,3.4,metal(0xbfc3c7)),sx*8,1.5,-17.5)); g.add(at(cyl(1.1,.9,M(0x1a1a1a)),sx*8,2.5,-17.5));}
+  g.add(at(box(1,.6,.6,M(0x44ff66,{emissive:0x22ff55,emissiveIntensity:.5})),3,1.1,-15));
+  g.add(at(box(2.8,1,2.8,M(0xf4f4f4)),-3,1.3,-15));
+  if(withHeaders){ for(const sx of [-1,1]){ g.add(at(box(2.5,2.5,50.8,M(0x151515)),sx*12.7,-2.05,(HZ(4)+HZ(23))/2-ZC));
+      for(let i=0;i<20;i++) g.add(at(box(.64,11.5,.64,metal(0xd8b44a)),sx*12.7,-5.3,HZ(i+4)-ZC)); } }
+  return g;
+}
+
+/* ================= quản lý chi tiết ================= */
+const items=[]; const byId={};
+function add(obj,o){ (o.parent||scene).add(obj); const it=Object.assign({obj,chips:[],step:o.step??0},o); it.board=o.parent&&o.parent.userData.name?o.parent:null; items.push(it); if(o.id) byId[o.id]=it;
+  if(o.label){const d=document.createElement('div');d.className='lbl';d.innerHTML=o.label;const l=new CSS2DObject(d);l.position.copy(o.lpos||V(0,10,0));obj.add(l);it.chips.push(l);}
+  return it; }
+function chip(parent,text,pos,cls){const d=document.createElement('div');d.className='pinl'+(cls?' '+cls:'');d.textContent=text;const o=new CSS2DObject(d);o.position.copy(pos);parent.add(o);return o;}
+const T1=pcbBoard('T1'), T2=pcbBoard('T2'); T2.position.set(78,0,0);
+add(T1,{id:'T1',step:3}); add(T2,{id:'T2',step:17});
+const hw=(B,c,r,y=0)=>{B.updateMatrixWorld(true);return B.localToWorld(hl(c,r,y));};
+const blob=(B,c,r,step,id)=>{const s=new THREE.Mesh(new THREE.SphereGeometry(1.05,14,10),metal(0xdfe3e6));s.scale.y=.55;s.position.copy(hl(c,r,BOT-.35));return add(s,{parent:B,step,id});};
+function bridge(B,r,c0,c1,step,lab){const g=new THREE.Group();const a=hl(c0,r,BOT-.55),b=hl(c1,r,BOT-.55);const len=a.distanceTo(b);
+  const m=new THREE.Mesh(new THREE.CapsuleGeometry(.95,len,6,12),metal(0xdfe3e6));m.rotation.z=Math.PI/2;m.position.copy(a.clone().lerp(b,.5));m.scale.set(.6,1,1);g.add(m);
+  const it=add(g,{parent:B,step}); if(lab) it.chips.push(chip(B,lab,a.clone().lerp(b,.5).add(V(0,-3,0)))); return it;}
+function rail(B,c,r0,r1,col,step,lab){const g=new THREE.Group();const a=hl(c,r0,BOT-.9),b=hl(c,r1,BOT-.9);const len=a.distanceTo(b);
+  const m=cyl(.5,len,M(col,{roughness:.45}),10);m.rotation.x=Math.PI/2;m.position.copy(a.clone().lerp(b,.5));g.add(m);
+  const i0=Math.min(ri(r0),ri(r1)),i1=Math.max(ri(r0),ri(r1));for(let k=i0;k<=i1;k++){const s=new THREE.Mesh(new THREE.SphereGeometry(.85,10,8),metal(0xdfe3e6));s.scale.y=.5;s.position.copy(hl(c,k,BOT-.45));g.add(s);}
+  const it=add(g,{parent:B,step}); if(lab) it.chips.push(chip(B,lab,a.clone().lerp(b,.5).add(V(0,-3,0)),'g')); return it;}
+function uwire(B,pts,col,step,la,lb){const P3=[];pts.forEach(([c,r],k)=>{const y=BOT-1.7;if(k===0)P3.push(hl(c,r,BOT-.4));P3.push(hl(c,r,y));if(k===pts.length-1)P3.push(hl(c,r,BOT-.4));});
+  const g=new THREE.Group();const cv=new THREE.CatmullRomCurve3(P3,false,'catmullrom',.05);g.add(new THREE.Mesh(new THREE.TubeGeometry(cv,80,.6,8,false),M(col,{roughness:.5})));
+  for(const [c,r] of [pts[0],pts[pts.length-1]]){const s=new THREE.Mesh(new THREE.SphereGeometry(1.05,12,8),metal(0xdfe3e6));s.scale.y=.55;s.position.copy(hl(c,r,BOT-.35));g.add(s);}
+  const it=add(g,{parent:B,step}); const [c0,r0]=pts[0],[c1,r1]=pts[pts.length-1];
+  if(la) it.chips.push(chip(B,la,hl(c0,r0,BOT-3.2))); if(lb) it.chips.push(chip(B,lb,hl(c1,r1,BOT-3.2),'g')); return it;}
+// dây mặt trên: từ điểm a (thế giới) tới lỗ (B,c,r), có mối hàn ở mặt dưới lỗ
+function twire(a,B,c,r,col,step,la,lb,o={}){const b=hw(B,c,r,.2), b1=hw(B,c,r,5);const a1=a.clone().add(o.na||V(0,4,0));
+  const mid=a1.clone().lerp(b1,.5); mid.y=Math.max(a1.y,b1.y)+(o.lift??(6+a.distanceTo(b)*.1));
+  const cv=new THREE.CatmullRomCurve3([a,a1,mid,b1,b],false,'centripetal');const g=new THREE.Group();g.add(new THREE.Mesh(new THREE.TubeGeometry(cv,90,.6,8,false),M(col,{roughness:.5})));
+  const it=add(g,{step,off:true}); if(la) it.chips.push(chip(scene,la,a.clone().add(V(0,2.5,0)))); if(lb) it.chips.push(chip(scene,lb,b1.clone().add(V(0,2,0)),'g'));
+  blob(B,c,r,step); return it;}
+function hdr3(B,c0,r,step,id){const g=new THREE.Group();for(let k=0;k<3;k++){const p=hl(c0+k,r);g.add(at(box(2.5,2.5,2.5,M(0x151515)),p.x,1.25,p.z));g.add(at(box(.64,9.5,.64,metal(0xd8b44a)),p.x,2.6,p.z));const s=new THREE.Mesh(new THREE.SphereGeometry(1.05,12,8),metal(0xdfe3e6));s.scale.y=.55;s.position.copy(hl(c0+k,r,BOT-.35));g.add(s);}
+  return add(g,{parent:B,step,id});}
+const mpin=(it,n)=>{scene.updateMatrixWorld(true);return it.obj.localToWorld(it.obj.userData.pins[n].clone());};
+function arrow(from,to,step,col=0xff7a1a){const dir=to.clone().sub(from);const L=dir.length();const g=new THREE.Group();const m=M(col,{emissive:col,emissiveIntensity:.35,roughness:.4});
+  const s=cyl(.9,Math.max(1,L-6),m,12);s.position.y=(L-6)/2;g.add(s);const h=cyl(0,6,m,16,2.6);h.position.y=L-3;g.add(h);
+  g.position.copy(from);g.quaternion.setFromUnitVectors(V(0,1,0),dir.normalize());return add(g,{step,until:step,off:true});}
+
+/* ================= dựng theo bước ================= */
+// Bước 1–2: board trên bàn
+const espB0=espDev(false); espB0.position.set(0,6,0); add(espB0,{id:'espB0',step:1,until:1,off:true,label:'Board ESP32-S3<small>lật chốt đen khe camera lên, rút cáp ra</small>',lpos:V(0,8,-12)});
+const camM=cameraModule(); camM.position.set(0,9,-3); camM.rotation.y=Math.PI; add(camM,{id:'cam',step:1,until:1,off:true,label:'Camera: cất đi, bản này không dùng',lpos:V(0,8,0)});
+camM.position.set(-18,16,-30); arrow(V(0,8,-5),V(-15,15,-24),1);
+const espB1=espDev(true); espB1.position.set(0,14,0); add(espB1,{id:'espB1',step:2,until:2,off:true,label:'Hàn 2 thanh header 20 chân<small>nhựa đen ở MẶT DƯỚI board, chân dài chĩa xuống</small>',lpos:V(0,8,-12)});
+// Bước 3: board lên tấm 1
+const esp=espDev(true); esp.position.set(HX(10),4.1,ZC); add(esp,{id:'esp',parent:T1,step:3,label:'Cột 5 = hàng TX…GND · cột 15 = hàng 3V3…5V<small>từ hàng E (ăng-ten) tới hàng X (USB)</small>',lpos:V(0,10,-8)});
+// Bước 4: hàn 40 chân (mặt dưới)
+for(let i=0;i<20;i++){blob(T1,5,i+4,4);blob(T1,15,i+4,4);}
+{const it=byId.T1; }
+// Bước 5–8: thanh nguồn mặt dưới
+rail(T1,1,'A','X',0x2a2a2a,5,'thanh GND · cột 1'); rail(T1,2,'A','X',0xd83a2e,5,'thanh 5V · cột 2');
+rail(T1,18,'A','X',0x2a2a2a,6,'GND module · cột 18'); uwire(T1,[[1,'A'],[1,'A-.7'],[18,'A-.7'],[18,'A']],0x777777,6,'1A','18A');
+rail(T1,15,'A','D',0xf08a24,7,'thanh 3V3 · 15A→15D (nối chân 15E)');
+uwire(T1,[[15,'X'],[15,'X+.75'],[2,'X+.75'],[2,'X']],0xd83a2e,8,'15X (5V)','2X'); uwire(T1,[[5,'X'],[5,'X+.4'],[1,'X+.4'],[1,'X']],0x2a2a2a,8,'5X (GND)','1X');
+// Bước 9: thử USB
+const usb=usbCable(80); usb.position.set(HX(10)-7.5,4.1+2.4,ZC-26.7-15); add(usb,{id:'usb',step:9,until:9,off:true,label:'Cáp USB vào cổng COM → máy tính',lpos:V(0,8,-20)});
+// Bước 10–11: header servo + cầu thiếc
+const SRV=[['G','1','bánh trái'],['H','2','bánh phải'],['I','42','tay trái'],['J','41','tay phải'],['K','12','cổ']];
+SRV.forEach(([r,g,lab],k)=>hdr3(T1,1,r,10,'h'+r));
+{const it=byId.hG; const d=document.createElement('div');d.className='lbl';d.innerHTML='5 header 3 chân · cột 1–2–3, hàng G→K<small>cột 1 GND · cột 2 5V · cột 3 tín hiệu</small>';const l=new CSS2DObject(d);l.position.copy(hl(2,'I',14));T1.add(l);it.chips.push(l);}
+SRV.slice(0,4).forEach(([r,g])=>bridge(T1,r,3,5,11,'3→5 · '+r+' (GPIO'+g+')'));
+uwire(T1,[[16,'U'],[10,'U'],[10,'K'],[3,'K']],0xffa62b,11,'16U (GPIO12)','3K (servo cổ)');
+// Bước 12: cầu 15–16 và 4U–5U
+const PAD={G:'4',H:'5',I:'6',J:'7',K:'15',L:'16',M:'17',N:'18',O:'8',P:'3',R:'9',S:'10',T:'11',U:'12',V:'13',W:'14'};
+Object.entries(PAD).forEach(([r,g])=>bridge(T1,r,15,16,12,null));
+bridge(T1,'U',4,5,12,'4U–5U (GPIO21)');
+{const it=items[items.length-1];it.chips.push(chip(T1,'cầu 15→16 · 16 hàng (trừ Q)',hl(16,'N',BOT-3.5),'g'));}
+// Bước 13: tụ 1B–2B
+const capT1=capacitor(); capT1.position.set((HX(1)+HX(2))/2,10.5,HZ('B')); capT1.rotation.y=Math.PI/2; add(capT1,{id:'capT1',parent:T1,step:13,label:'Tụ 470 µF<small>chân dài (+) vào 2B, chân ngắn vào 1B</small>',lpos:V(0,10,0)}); blob(T1,1,'B',13); blob(T1,2,'B',13);
+// Bước 14: màn
+const scrM=tft(); scrM.position.set(-12,1,-82); scrM.rotation.y=Math.PI/2; const scr=add(scrM,{id:'scr',step:14,off:true,label:'Màn 1.8" ST7735<small>hàn hàng chân cong, nối dây theo chữ in</small>',lpos:V(0,8,0)});
+const SCRW=[['SCL','R','GPIO9',0x8a4fd0],['SDA','S','GPIO10',0x8a4fd0],['DC','O','GPIO8',0x8a4fd0],['RST','N','GPIO18',0x8a4fd0],['CS','W','GPIO14',0x8a4fd0],['BLK','V','GPIO13',0x8a4fd0]];
+SCRW.forEach(([n,r,g,col])=>twire(mpin(scr,n),T1,16,r,col,14,n,'16'+r+' · '+g));
+twire(mpin(scr,'VDD'),T1,15,'D',0xf08a24,14,'VDD','15D · 3V3'); twire(mpin(scr,'GND'),T1,18,'W',0x2a2a2a,14,'GND','18W');
+// Bước 15: thử màn
+add(usbCable(80),{id:'usb2',step:15,until:15,off:true}); byId.usb2.obj.position.copy(usb.position);
+// Bước 16: mic
+const micM=inmp441(); micM.position.set(38,1,-62); const mic=add(micM,{id:'mic',step:16,off:true,label:'Mic INMP441<small>hàn 2 header 3 chân</small>',lpos:V(0,8,0)});
+[['WS','G','GPIO4'],['SCK','H','GPIO5'],['SD','I','GPIO6']].forEach(([n,r,g])=>twire(mpin(mic,n),T1,16,r,0x2f6fdc,16,n,'16'+r+' · '+g));
+twire(mpin(mic,'VDD'),T1,15,'C',0xf08a24,16,'VDD','15C · 3V3'); twire(mpin(mic,'GND'),T1,18,'J',0x2a2a2a,16,'GND','18J'); twire(mpin(mic,'L/R'),T1,18,'I',0x2a2a2a,16,'L/R','18I');
+// Bước 17: tấm 2 + ampli (header cột 3: C Vin · D GND · E SD · F GAIN · G DIN · H BCLK · I LRC)
+const ampM=maxAmp(); ampM.rotation.y=-Math.PI/2; ampM.position.set(HX(3)+7.6,3.5+.8,HZ('F')); const amp=add(ampM,{id:'amp',parent:T2,step:17,label:'Ampli MAX98357A · header ở cột 3, hàng C→I<small>C Vin · D GND · E SD · F GAIN · G DIN · H BCLK · I LRC</small>',lpos:V(0,12,0)});
+for(let k=2;k<=8;k++){ const p=hl(3,k); T2.add(at(box(2.5,2.5,2.5,M(0x151515)),p.x,1.25,p.z)); } // nhựa header dưới ampli
+for(let k=2;k<=8;k++) blob(T2,3,k,17);
+// Bước 18: tấm 2 mặt dưới
+rail(T2,17,'A','X',0xd83a2e,18,'thanh 5V · cột 17'); rail(T2,18,'A','X',0x2a2a2a,18,'thanh GND · cột 18');
+bridge(T2,'G',2,3,18,'2G–3G DIN'); bridge(T2,'H',2,3,18,'2H–3H BCLK'); bridge(T2,'I',2,3,18,'2I–3I LRC');
+uwire(T2,[[3,'D'],[3,'D-.45'],[18,'D-.45'],[18,'D']],0x2a2a2a,18,'3D GND','18D'); uwire(T2,[[3,'C'],[3,'C-.45'],[17,'C-.45'],[17,'C']],0xd83a2e,18,'3C Vin','17C');
+// Bước 19: nối tấm 1 ↔ tấm 2
+const lw=(Ba,ca,ra,Bb,cb,rb,col,step,la,lb)=>twire(hw(Ba,ca,ra,.2),Bb,cb,rb,col,step,la,lb,{na:V(0,5,0)});
+const lw2=(Ba,ca,ra,col,step)=>blob(Ba,ca,ra,step);
+lw(T1,16,'J',T2,2,'G',0x169c94,19,'16J GPIO7','2G DIN'); lw2(T1,16,'J',0,19);
+lw(T1,16,'K',T2,2,'H',0x169c94,19,'16K GPIO15','2H BCLK'); lw2(T1,16,'K',0,19);
+lw(T1,16,'L',T2,2,'I',0x169c94,19,'16L GPIO16','2I LRC'); lw2(T1,16,'L',0,19);
+lw(T2,17,'A',T1,2,'C',0xd83a2e,19,'T2 17A','T1 2C (5V)'); lw2(T2,17,'A',0,19);
+lw(T2,18,'A',T1,1,'C',0x2a2a2a,19,'T2 18A','T1 1C (GND)'); lw2(T2,18,'A',0,19);
+// Bước 20: loa
+const spkM=speaker(); spkM.position.set(130,3,30); spkM.rotation.y=Math.PI/2; const spk=add(spkM,{id:'spk',step:20,off:true,label:'Loa<small>cắt đầu cắm trắng, tuốt 5 mm</small>',lpos:V(0,10,0)});
+{scene.updateMatrixWorld(true); const pp=mpin(amp,'+'), pm=mpin(amp,'-');
+ const mkw=(a,b,col,la,lb)=>{const a1=a.clone().add(V(0,4,0)),b1=b.clone().add(V(0,6,0));const mid=a1.clone().lerp(b1,.5);mid.y+=8;const cv=new THREE.CatmullRomCurve3([a,a1,mid,b1,b],false,'centripetal');const g=new THREE.Group();g.add(new THREE.Mesh(new THREE.TubeGeometry(cv,60,.6,8,false),M(col)));const it=add(g,{step:20,off:true});it.chips.push(chip(scene,la,a.clone().add(V(0,3,0))));it.chips.push(chip(scene,lb,b1.clone().add(V(0,2,0)),'g'));};
+ mkw(mpin(spk,'+'),pp,0xd83a2e,'loa đỏ','cọc +'); mkw(mpin(spk,'-'),pm,0x2a2a2a,'loa đen','cọc −');}
+// Bước 21: TOF050C
+const tofM=tof050c(); tofM.position.set(70,1,-62); tofM.rotation.y=Math.PI/2; const tof=add(tofM,{id:'tof',step:21,off:true,label:'TOF050C (VL6180X)<small>hàn header 6 chân, INT và SHUT để trống</small>',lpos:V(0,8,0)});
+twire(mpin(tof,'SDA'),T1,16,'M',0xe9bd12,21,'SDA','16M · GPIO17'); twire(mpin(tof,'SCL'),T1,16,'P',0x2fa84f,21,'SCL','16P · GPIO3');
+twire(mpin(tof,'VIN'),T1,15,'B',0xf08a24,21,'VIN','15B · 3V3'); twire(mpin(tof,'GND'),T1,18,'L',0x2a2a2a,21,'GND','18L');
+// Bước 22: nút chạm
+const tchM=ttp223(); tchM.position.set(-52,1,-28); tchM.rotation.y=-Math.PI/2; const tch=add(tchM,{id:'tch',step:22,off:true,label:'Nút chạm TTP223',lpos:V(0,8,0)});
+twire(mpin(tch,'I/O'),T1,4,'U',0xeeeeee,22,'I/O','4U · GPIO21'); twire(mpin(tch,'GND'),T1,1,'T',0x2a2a2a,22,'GND','1T');
+twire(mpin(tch,'VCC'),T1,15,'A',0xf08a24,22,'VCC','15A · 3V3',{lift:16});
+// Bước 23: cầu chia đo pin (tấm 2)
+const res=(c,r0,r1,step)=>{const a=hl(c,r0,2.2),b=hl(c,r1,2.2);const g=new THREE.Group();const R0=resistor();R0.rotation.x=Math.PI/2;R0.position.copy(a.clone().lerp(b,.5));R0.scale.set(1,.95,1);g.add(R0);
+  for(const p of [a,b]){g.add(at(cyl(.3,2.4,metal(0xcccccc),6),p.x,1.1,p.z));}return add(g,{parent:T2,step});};
+const r1=res(6,'N','R',23); r1.chips.push(chip(T2,'trở 1 · 6N–6R',hl(6,'P',6))); const r2=res(7,'R','V',23); r2.chips.push(chip(T2,'trở 2 · 7R–7V',hl(7,'T',6)));
+blob(T2,6,'N',23);blob(T2,6,'R',23);blob(T2,7,'R',23);blob(T2,7,'V',23);
+bridge(T2,'N',5,6,23,'5N–6N'); bridge(T2,'R',6,8,23,'6R–8R'); bridge(T2,'V',7,8,23,'7V–8V'); uwire(T2,[[8,'V'],[8,'V+.45'],[18,'V+.45'],[18,'V']],0x2a2a2a,23,'8V','18V');
+lw(T2,8,'R',T1,16,'T',0xe04d8f,23,'T2 8R','16T · GPIO11'); lw2(T2,8,'R',0,23);
+// Bước 24–25: nguồn
+const hold=holder(); hold.position.set(10,12,95); hold.rotation.y=Math.PI/2; add(hold,{id:'hold',step:24,off:true,label:'Đế 2 pin 18650<small>đo 2 dây: 3,7–4,2 V mới đúng (song song)</small>',lpos:V(0,14,0)});
+const v7M=v713(); v7M.position.set(60,1,72); const v7=add(v7M,{id:'v713',step:24,off:true,label:'Mạch sạc V713<small>cắm sạc USB-C, đo chấm 5V ≈ 5 V</small>',lpos:V(0,9,0)});
+const meter=vom(); meter.position.set(-55,8,80); meter.rotation.y=.3; add(meter,{id:'vom',step:24,until:24,off:true,label:'VOM thang 20V DC',lpos:V(0,12,-26)});
+const sw=slideSwitch(); sw.position.set(100,5,70); add(sw,{id:'sw',step:25,off:true,label:'Công tắc trượt',lpos:V(0,7,0)});
+{scene.updateMatrixWorld(true);const hp=V(-12,8,95+38.5*0), hm=V(-12,4,95);
+ const fw=(a,b,col,la,lb,step,lift=10)=>{const a1=a.clone().add(V(0,4,0)),b1=b.clone().add(V(0,4,0));const mid=a1.clone().lerp(b1,.5);mid.y=Math.max(a1.y,b1.y)+lift;const cv=new THREE.CatmullRomCurve3([a,a1,mid,b1,b],false,'centripetal');const g=new THREE.Group();g.add(new THREE.Mesh(new THREE.TubeGeometry(cv,70,.75,8,false),M(col)));const it=add(g,{step,off:true});if(la)it.chips.push(chip(scene,la,a1.clone().add(V(0,2,0))));if(lb)it.chips.push(chip(scene,lb,b1.clone().add(V(0,2,0)),'g'));return it;};
+ fw(V(-30,12,95),mpin(v7,'B+'),0xd83a2e,'đế pin +','V713 B+',25); fw(V(-30,8,95),mpin(v7,'B-'),0x2a2a2a,'đế pin −','V713 B−',25);
+ fw(mpin(v7,'5V+'),V(100,8,70),0xd83a2e,'V713 5V+','công tắc chân giữa',25);
+ twire(V(102.5,8,70),T2,17,'X',0xd83a2e,25,'công tắc chân bên','17X (5V)'); twire(mpin(v7,'5V-'),T2,18,'X',0x2a2a2a,25,'V713 5V−','18X (GND)');
+ twire(mpin(v7,'B+').add(V(0,0,0)),T2,5,'N',0xe04d8f,25,'V713 B+','5N (đo pin)',{lift:14});}
+// Bước 26: đèn Edison
+const ed1=edison(); ed1.rotation.z=Math.PI/2; ed1.position.set(135,6,-10); add(ed1,{id:'ed1',step:26,off:true,label:'Đèn Edison 1',lpos:V(0,10,0)});
+const ed2=edison(); ed2.rotation.z=Math.PI/2; ed2.position.set(135,6,-30); add(ed2,{id:'ed2',step:26,off:true,label:'Đèn Edison 2',lpos:V(0,10,0)});
+twire(V(118,6,-10),T2,17,'U',0xd83a2e,26,'+ đèn 1','17U (5V)'); twire(V(118,6,-30),T2,18,'U',0x2a2a2a,26,'− đèn 2','18U (GND)');
+{const a=V(152,6,-10),b=V(152,6,-30);const cv=new THREE.CatmullRomCurve3([a,V(158,8,-15),V(158,8,-25),b]);const g=new THREE.Group();g.add(new THREE.Mesh(new THREE.TubeGeometry(cv,40,.6,8,false),M(0xeeeeee)));const it=add(g,{step:26,off:true});it.chips.push(chip(scene,'− đèn 1 nối + đèn 2',V(160,10,-20)));}
+// Bước 27: 5 servo
+SRV.forEach(([r,g,lab],k)=>{const s=servo(k<2?0x1d1d20:0x2a5bd7,k<2?'SERVO 360°':'SERVO 180°');s.rotation.set(0,Math.PI/2,0);s.position.set(-95,12,40-k*22);
+  const it=add(s,{id:'s'+r,step:27,off:true,label:'Servo '+lab+' · GPIO'+g,lpos:V(0,18,0)});
+  scene.updateMatrixWorld(true);const c0=s.localToWorld(s.userData.cable.clone());
+  const plug=hw(T1,2,r,8);const cv=new THREE.CatmullRomCurve3([c0,c0.clone().add(V(-0,0,-6)),V(-50,10,plug.z),plug.clone().add(V(-8,6,0)),plug.clone().add(V(0,4,0))]);
+  const g2=new THREE.Group();for(const [dx,col] of [[-.9,0x8a5a2b],[0,0xd83a2e],[.9,0xf08a24]]){const cv2=new THREE.CatmullRomCurve3(cv.points.map(p=>p.clone().add(V(dx,0,0))));g2.add(new THREE.Mesh(new THREE.TubeGeometry(cv2,60,.45,6,false),M(col)));}
+  const pl=at(box(7.6,14,2.6,M(0x111111)),plug.x,8,plug.z);g2.add(pl);const it2=add(g2,{step:27,off:true});});
+{const d=document.createElement('div');d.className='lbl';d.innerHTML='Cắm servo: dây NÂU ra cột 1 (mép ngoài)';const l=new CSS2DObject(d);l.position.copy(hw(T1,2,'L',18));scene.add(l);byId.sG.chips.push(l);}
+
+/* ================= các bước ================= */
+const S=[
+ {g:'Tổng quan',t:'Toàn bộ mạch',A:{focus:['T1','T2','scr','mic','tof','tch','v713','hold']},B:{focus:['T1','T2']},h:`28 bước, mỗi bước 2 hình. <b>A</b>: vị trí. <b>B</b>: cận cảnh hoặc mặt dưới tấm.<ul><li>Gọi lỗ theo <b>cột-hàng</b>: <b>5E</b> = cột 5 hàng E.</li><li>Đặt tấm như ảnh anh chụp: <b>hàng A phía mình, X phía xa, cột 1 bên trái</b>.</li><li>Hình "mặt dưới" = lật tấm sang trái/phải như khi cầm hàn: cột 1 nằm bên <b>phải</b>.</li><li>Màu dây chỉ để dễ nhìn. Dây thật đỏ/đen: dán băng keo ghi tên ở 2 đầu.</li></ul>`},
+ {g:'Phần 1 · Board',t:'1 · Tháo camera',A:{focus:['espB0','cam']},B:{focus:['espB0']},h:`<ul><li><b>Làm:</b> lật nhẹ chốt đen của khe cáp camera lên, rút cáp dẹt ra. Cất camera.</li><li><b>Vì sao:</b> chân 4–18 của camera giờ dùng cho mic, ampli, màn.</li></ul>`},
+ {g:'Phần 1 · Board',t:'2 · Hàn 2 thanh header vào board',A:{focus:['espB1']},B:{focus:['espB1'],dir:[0.9,-0.25,0.7]},h:`<ul><li><b>Cần:</b> 2 thanh header đực 20 chân (đen, dài).</li><li><b>Làm:</b> cắm header từ <b>mặt dưới</b> board (phần nhựa đen nằm dưới), chân dài chĩa xuống. Hàn ở mặt trên board.</li><li><b>Mẹo:</b> cắm sẵn 2 thanh vào tấm PCB rồi úp board lên, hàn 2 chân 2 đầu trước để thẳng.</li></ul>`},
+ {g:'Phần 2 · Tấm 1',t:'3 · Cắm board vào tấm 1',A:{focus:['T1']},B:{focus:['esp'],zoom:.9},h:`<ul><li><b>Làm:</b> ăng-ten về <b>hàng A</b>, 2 cổng USB về <b>hàng X</b>. Hàng chân TX…GND vào <b>cột 5</b>, hàng 3V3…5V vào <b>cột 15</b>, từ hàng <b>E</b> tới <b>X</b>.</li><li><b>Kiểm tra:</b> chân 3V3 ở lỗ 15E, chân 5V ở 15X, chân TX ở 5E, GND ở 5X. Cột 4 và cột 16 còn trống, nằm ngay ngoài mép board.</li></ul>`},
+ {g:'Phần 2 · Tấm 1',t:'4 · Hàn 40 chân board (mặt dưới)',A:{flip:'T1',focus:['T1']},B:{flip:'T1',focus:['T1'],zoom:.55,center:[5,'P']},h:`<ul><li><b>Làm:</b> lật tấm, hàn 40 chân. Mỗi mối thiếc bóng, hình nón, không dính sang lỗ bên.</li><li><b>Nhớ:</b> lật tấm thì cột 1 nằm bên phải, cột 18 bên trái.</li></ul>`},
+ {g:'Phần 2 · Tấm 1',t:'5 · Thanh GND (cột 1) và 5V (cột 2)',A:{flip:'T1',focus:['T1']},B:{flip:'T1',focus:['T1'],zoom:.5,center:[1.5,'C']},h:`<ul><li><b>Cần:</b> 1 dây đen, 1 dây đỏ dài ~65 mm, tuốt hết vỏ.</li><li><b>Làm:</b> đặt dây đen dọc cột 1 từ A tới X, hàn vào từng lỗ. Dây đỏ dọc cột 2 tương tự.</li><li><b>Kiểm tra (VOM thông mạch):</b> 1A–1X kêu, 2A–2X kêu, cột 1 với cột 2 <b>không</b> kêu.</li></ul>`},
+ {g:'Phần 2 · Tấm 1',t:'6 · Thanh GND cột 18 + dây 1A–18A',A:{flip:'T1',focus:['T1']},B:{flip:'T1',focus:['T1'],zoom:.55,center:[10,'A']},h:`<ul><li><b>Làm:</b> dây đen tuốt vỏ dọc cột 18 (A→X). Dây đen có vỏ nối 1A sang 18A, đi dọc mép A.</li><li><b>Kiểm tra:</b> 1X–18X kêu thông mạch.</li></ul>`},
+ {g:'Phần 2 · Tấm 1',t:'7 · Thanh 3V3 (15A → 15D)',A:{flip:'T1',focus:['T1']},B:{flip:'T1',focus:['T1'],zoom:.45,center:[15,'C']},h:`<ul><li><b>Làm:</b> đoạn dây tuốt vỏ ~12 mm hàn dọc 15A–15D, đầu trên chạm mối hàn chân 3V3 ở 15E.</li><li><b>Kiểm tra:</b> 15A với chân 3V3 kêu; 15A với cột 18 <b>không</b> kêu.</li></ul>`},
+ {g:'Phần 2 · Tấm 1',t:'8 · Dây 5V và GND của board',A:{flip:'T1',focus:['T1']},B:{flip:'T1',focus:['T1'],zoom:.55,center:[9,'X']},h:`<ul><li><b>Làm:</b> dây đỏ có vỏ từ <b>15X</b> (chân 5V) sang <b>2X</b>. Dây đen có vỏ từ <b>5X</b> (chân GND) sang <b>1X</b>.</li><li><b>Kiểm tra:</b> 5V board – cột 2 kêu; GND board – cột 1 kêu; cột 1 – cột 2 <b>không</b> kêu (nếu kêu là chập, tìm chỗ dính thiếc).</li></ul>`},
+ {g:'Phần 2 · Tấm 1',t:'9 · Thử lần 1: cắm USB',A:{focus:['T1','usb']},B:{focus:['esp'],zoom:.8},h:`<ul><li><b>Làm:</b> cắm cáp vào cổng COM, nối máy tính hoặc sạc.</li><li><b>Đạt:</b> đèn ON xanh sáng. Đo VOM giữa cột 2 và cột 1 ra khoảng 5V, giữa 15A và cột 18 ra 3,3V.</li><li>Không sáng: rút ngay, kiểm tra chập 5V–GND.</li></ul>`},
+ {g:'Phần 2 · Tấm 1',t:'10 · 5 header 3 chân cho servo',A:{focus:['T1']},B:{focus:['hG','hH','hI','hJ','hK'],zoom:1.4},h:`<ul><li><b>Cần:</b> 5 đoạn header đực 3 chân (bẻ từ thanh dài).</li><li><b>Làm:</b> cắm ở <b>cột 1–2–3</b>, hàng <b>G, H, I, J, K</b>, nhựa đen ở mặt trên. Hàn mặt dưới: chân cột 1 dính luôn thanh GND, cột 2 dính thanh 5V.</li></ul>`},
+ {g:'Phần 2 · Tấm 1',t:'11 · Cầu thiếc servo + dây servo cổ (mặt dưới)',A:{flip:'T1',focus:['T1']},B:{flip:'T1',focus:['T1'],zoom:.6,center:[5,'I']},h:`<ul><li><b>Làm:</b> kéo thiếc nối <b>3G–4G–5G</b> (GPIO1), <b>3H–5H</b> (GPIO2), <b>3I–5I</b> (GPIO42), <b>3J–5J</b> (GPIO41).</li><li><b>Hàng K không cầu</b> (5K là GPIO40, bỏ trống). Servo cổ dùng dây có vỏ từ <b>16U</b> (GPIO12) sang <b>3K</b>, đi dưới board.</li><li><b>Kiểm tra:</b> 3G–3H <b>không</b> thông nhau (mỗi hàng riêng).</li></ul>`},
+ {g:'Phần 2 · Tấm 1',t:'12 · Cầu thiếc lỗ hàn dây (mặt dưới)',A:{flip:'T1',focus:['T1']},B:{flip:'T1',focus:['T1'],zoom:.6,center:[15.5,'N']},h:`<ul><li><b>Làm:</b> cầu thiếc <b>15→16</b> ở các hàng <b>G H I J K L M N O P R S T U V W</b> (bỏ hàng Q). Cầu <b>4U–5U</b> cho nút chạm.</li><li>Cột 17 để trống để thiếc cột 16 không dính sang cột 18.</li><li><b>Kiểm tra:</b> 16G–16H không thông; 16G với chân 4 của board thông.</li></ul>`},
+ {g:'Phần 2 · Tấm 1',t:'13 · Tụ 470 µF (không bắt buộc)',A:{focus:['T1']},B:{focus:['capT1'],zoom:1.6},h:`<ul><li><b>Làm:</b> chân dài (+) vào <b>2B</b> (5V), chân ngắn (vạch trắng −) vào <b>1B</b> (GND). Không có tụ thì bỏ qua.</li></ul>`},
+ {g:'Phần 3 · Module',t:'14 · Màn 1.8" (8 dây)',A:{focus:['T1','scr']},B:{focus:['T1'],zoom:.7,center:[16,'R']},h:`<ul><li><b>Cần:</b> 8 dây ~15 cm.</li><li><b>Màn → tấm 1:</b> SCL→<b>16R</b>, SDA→<b>16S</b>, DC→<b>16O</b>, RST→<b>16N</b>, CS→<b>16W</b>, BLK→<b>16V</b>, VDD→<b>15D</b>, GND→<b>18W</b>.</li><li>Cắm dây từ mặt trên, hàn ở mặt dưới cùng mối cầu thiếc.</li></ul>`},
+ {g:'Phần 3 · Module',t:'15 · Thử lần 2: màn',A:{focus:['T1','scr','usb2']},B:{focus:['scr'],zoom:1.2},h:`<ul><li><b>Làm:</b> cắm USB, vào trang cấu hình (IP:8080), chọn chip màn <b>ST7735 128×160</b>, lưu và khởi động lại.</li><li><b>Đạt:</b> màn hiện hình. Màn trắng: kiểm lại 6 dây. Sai màu/lệch: đổi đảo màu, RGB/BGR trên trang.</li></ul>`},
+ {g:'Phần 3 · Module',t:'16 · Mic INMP441 (6 dây)',A:{focus:['T1','mic']},B:{focus:['mic'],zoom:1.3},h:`<ul><li><b>Mic → tấm 1:</b> WS→<b>16G</b>, SCK→<b>16H</b>, SD→<b>16I</b>, VDD→<b>15C</b>, GND→<b>18J</b>, L/R→<b>18I</b>.</li><li>L/R bắt buộc nối GND, để hở mic không thu.</li></ul>`},
+ {g:'Phần 4 · Tấm 2',t:'17 · Ampli lên tấm 2',A:{focus:['T2']},B:{focus:['amp'],zoom:1.1},h:`<ul><li><b>Làm:</b> hàn header 7 chân vào ampli, cọc vít xanh vào lỗ + −. Cắm ampli vào <b>cột 3</b>, hàng <b>C→I</b>, thân ampli nằm về phía cột 4–10.</li><li><b>Thứ tự chân trên tấm:</b> 3C Vin · 3D GND · 3E SD · 3F GAIN · 3G DIN · 3H BCLK · 3I LRC. Đối chiếu chữ in trên ampli trước khi hàn.</li></ul>`},
+ {g:'Phần 4 · Tấm 2',t:'18 · Tấm 2 mặt dưới',A:{flip:'T2',focus:['T2']},B:{flip:'T2',focus:['T2'],zoom:.6,center:[8,'E']},h:`<ul><li><b>Làm:</b> thanh 5V cột 17, GND cột 18 (dây tuốt vỏ A→X). Cầu <b>2G–3G</b>, <b>2H–3H</b>, <b>2I–3I</b>. Dây <b>3D→18D</b> (GND), <b>3C→17C</b> (Vin).</li><li>GAIN (3F), SD (3E) để trống.</li></ul>`},
+ {g:'Phần 4 · Tấm 2',t:'19 · Nối tấm 1 ↔ tấm 2 (5 dây)',A:{focus:['T1','T2']},B:{focus:['T1','T2'],zoom:.75,center:'mid'},h:`<ul><li><b>Tín hiệu:</b> tấm 1 <b>16J</b> → tấm 2 <b>2G</b> (DIN), <b>16K → 2H</b> (BCLK), <b>16L → 2I</b> (LRC).</li><li><b>Nguồn:</b> tấm 2 <b>17A</b> → tấm 1 <b>2C</b> (5V), tấm 2 <b>18A</b> → tấm 1 <b>1C</b> (GND).</li></ul>`},
+ {g:'Phần 4 · Tấm 2',t:'20 · Loa · thử lần 3: nói chuyện',A:{focus:['T2','spk']},B:{focus:['amp','spk'],zoom:1},h:`<ul><li><b>Làm:</b> cắt đầu cắm trắng của loa, tuốt 5 mm. Đỏ vào cọc <b>+</b>, đen vào cọc <b>−</b>, vặn chặt.</li><li><b>Đạt:</b> cắm USB, chạm nút BOOT hoặc gọi robot, nghe trả lời.</li></ul>`},
+ {g:'Phần 3 · Module',t:'21 · Cảm biến TOF050C (4 dây)',A:{focus:['T1','tof']},B:{focus:['tof'],zoom:1.3},h:`<ul><li><b>TOF → tấm 1:</b> SDA→<b>16M</b>, SCL→<b>16P</b>, VIN→<b>15B</b>, GND→<b>18L</b>. INT, SHUT để trống.</li><li>Thứ tự chân theo chữ in trên mạch.</li></ul>`},
+ {g:'Phần 3 · Module',t:'22 · Nút chạm (3 dây) · đổi cấu hình',A:{focus:['T1','tch']},B:{focus:['tch'],zoom:1.4},h:`<ul><li><b>Nút chạm → tấm 1:</b> I/O→<b>4U</b>, VCC→<b>15A</b>, GND→<b>1T</b>.</li><li><b>Trang cấu hình:</b> siêu âm TRIG/ECHO và WS2812 → "không lắp", chân chạm → <b>21</b>, Chỉ lưu, đo áp → <b>11</b>, LƯU &amp; KHỞI ĐỘNG LẠI.</li></ul>`},
+ {g:'Phần 4 · Tấm 2',t:'23 · Cầu chia đo pin (2 trở 100k)',A:{focus:['T2']},B:{flip:'T2',focus:['T2'],zoom:.6,center:[7,'R']},h:`<ul><li><b>Làm:</b> trở 1 nằm <b>6N–6R</b>, trở 2 nằm <b>7R–7V</b>. Mặt dưới: cầu <b>5N–6N</b>, <b>6R–7R–8R</b>, <b>7V–8V</b>; dây <b>8V→18V</b>.</li><li>Dây <b>8R</b> (tấm 2) → <b>16T</b> (tấm 1, GPIO11).</li></ul>`},
+ {g:'Phần 5 · Nguồn',t:'24 · Đo đế pin và V713',A:{focus:['hold','v713','vom']},B:{focus:['v713'],zoom:1.3},h:`<ul><li><b>Đế pin:</b> lắp 2 pin, đo 2 dây: <b>3,7–4,2 V</b> là song song, dùng được. 7–8 V là nối tiếp, <b>không hàn vào V713</b>.</li><li><b>V713:</b> cắm sạc USB-C, đo 2 chấm 5V cạnh trái ra ~5 V.</li></ul>`},
+ {g:'Phần 5 · Nguồn',t:'25 · Hàn nguồn: pin → V713 → công tắc → tấm 2',A:{focus:['T2','hold','v713','sw']},B:{focus:['v713','sw'],zoom:1},h:`<ul><li>Đế pin đỏ → <b>B+</b>, đen → <b>B−</b> của V713.</li><li>V713 <b>5V+</b> → chân giữa công tắc; chân bên công tắc → tấm 2 <b>17X</b>. V713 <b>5V−</b> → tấm 2 <b>18X</b>.</li><li>Thêm 1 dây từ chấm <b>B+</b> V713 → tấm 2 <b>5N</b> (đo pin).</li><li>Rút USB trước khi bật công tắc.</li></ul>`},
+ {g:'Phần 5 · Nguồn',t:'26 · 2 đèn Edison',A:{focus:['T2','ed1','ed2']},B:{focus:['ed1','ed2'],zoom:1.1},h:`<ul><li>+ đèn 1 → tấm 2 <b>17U</b>; − đèn 1 nối + đèn 2; − đèn 2 → tấm 2 <b>18U</b>.</li></ul>`},
+ {g:'Phần 6 · Servo',t:'27 · Cắm 5 servo',A:{focus:['T1','sG','sK']},B:{focus:['hG','hK'],zoom:1.8},h:`<ul><li>Cắm đầu cáp servo vào header cột 1–2–3: <b>dây nâu ra cột 1</b> (mép ngoài), cam vào cột 3.</li><li>G bánh trái (360°) · H bánh phải (360°) · I tay trái · J tay phải · K cổ.</li><li>Bật nguồn cho servo về giữa rồi mới bắt vít cần servo.</li></ul>`},
+ {g:'Hoàn thiện',t:'28 · Hoàn chỉnh',A:{focus:['T1','T2','scr','mic','tof','tch','v713','hold','sG','sK','spk']},B:{focus:['T1','T2']},h:`<ul><li>Gom dây bằng dây rút, kiểm tra không có lõi đồng hở chạm nhau.</li><li>Bật công tắc: màn sáng, robot chào. Lắp vào vỏ Droid-E3D theo sách.</li></ul>`},
+];
+
+/* ================= hiển thị ================= */
+let cur=+(qs.get('step')||0), vw=(qs.get('view')||'A').toUpperCase()==='B'?'B':'A'; if(!(cur>=0&&cur<S.length)) cur=0;
+const btns=document.getElementById('stepBtns');
+S.forEach((s,i)=>{const b=document.createElement('button');b.textContent=i===0?'Tổng':i;b.setAttribute('aria-label',s.t);b.onclick=()=>go(i);btns.appendChild(b);});
+const isFinal=i=>i===0||i===S.length-1;
+const hiMat=new WeakMap();
+function setHi(obj,on){obj.traverse(m=>{if(!m.isMesh)return;if(!m.userData.m0)m.userData.m0=m.material;if(on){if(!m.userData.mh){const c=m.userData.m0.clone();if(c.emissive){c.emissive=new THREE.Color(0xff8a1f);c.emissiveIntensity=.28;}m.userData.mh=c;}m.material=m.userData.mh;}else m.material=m.userData.m0;});}
+let camFrom=null,camTo=null,tgtFrom=null,tgtTo=null,animT=1;
+function go(i,v){cur=i;if(v)vw=v;const st=S[i];const V0=vw==='A'?st.A:st.B;const flip=V0.flip||null;
+  document.getElementById('sGrp').textContent=st.g;document.getElementById('sTitle').textContent=st.t;document.getElementById('sText').innerHTML=st.h;
+  [...btns.children].forEach((b,k)=>b.classList.toggle('on',k===i));document.getElementById('vA').classList.toggle('on',vw==='A');document.getElementById('vB').classList.toggle('on',vw==='B');
+  document.getElementById('prev').disabled=i===0;document.getElementById('next').disabled=i===S.length-1;
+  T1.rotation.z=flip==='T1'?Math.PI:0; T2.rotation.z=flip==='T2'?Math.PI:0;
+  const eff=i===0?S.length-1:i;
+  for(const it of items){let vis=it.step<=eff&&(it.until==null||eff<=it.until);
+    if(i===0&&it.until!=null) vis=false;
+    if(flip){ if(it.off) vis=false; if(it.board&&it.board.userData.name!==flip) vis=false; if(it.obj===T1&&flip!=='T1')vis=false; if(it.obj===T2&&flip!=='T2')vis=false; }
+    it.obj.visible=vis; const isNew=!isFinal(i)&&it.step===i&&!(it.obj===T1||it.obj===T2);
+    if(it.obj!==T1&&it.obj!==T2) setHi(it.obj,isNew);
+    for(const c of it.chips) c.visible=vis&&isNew;
+  }
+  scene.updateMatrixWorld(true);
+  const box3=new THREE.Box3();
+  if(V0.center){ const B=flip==='T2'?T2:flip==='T1'?T1:(V0.focus.includes('T2')&&!V0.focus.includes('T1')?T2:T1);
+    let c; if(V0.center==='mid'){c=V(39,0,0);} else { c=B.localToWorld(hl(V0.center[0],V0.center[1],flip?BOT:0)); }
+    const r=70*(V0.zoom||1)/2; box3.setFromCenterAndSize(c,V(r*2,4,r*2)); }
+  else { for(const id of V0.focus){const it=byId[id];if(!it||!it.obj.visible)continue;box3.union(new THREE.Box3().setFromObject(it.obj,true));}
+    if(box3.isEmpty()) box3.setFromCenterAndSize(V(0,0,0),V(80,10,80));
+    if(V0.zoom){const c=box3.getCenter(V(0,0,0)),sz=box3.getSize(V(0,0,0)).multiplyScalar(1/V0.zoom);box3.setFromCenterAndSize(c,sz);} }
+  const c=box3.getCenter(V(0,0,0)), sz=box3.getSize(V(0,0,0)); const rad=Math.max(sz.x,sz.z*0.9,sz.y,30)*.62;
+  const dir=V(...(V0.dir||(flip?[0.05,1.6,0.75]:[0.18,1.15,0.95]))).normalize();
+  const dist=rad/Math.tan(THREE.MathUtils.degToRad(cam.fov/2))*Math.max(1,1/Math.min(cam.aspect,1.6))*.95;
+  camFrom=cam.position.clone();tgtFrom=ctl.target.clone();camTo=c.clone().addScaledVector(dir,dist);tgtTo=c;animT=SHOT?1:0;
+  if(SHOT){cam.position.copy(camTo);ctl.target.copy(tgtTo);}
+  if(!SHOT)history.replaceState(null,'',`?step=${i}&view=${vw}`);
+}
+document.getElementById('prev').onclick=()=>go(Math.max(0,cur-1));
+document.getElementById('next').onclick=()=>go(Math.min(S.length-1,cur+1));
+document.getElementById('vA').onclick=()=>go(cur,'A');document.getElementById('vB').onclick=()=>go(cur,'B');
+addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(Math.min(S.length-1,cur+1));if(e.key==='ArrowLeft')go(Math.max(0,cur-1));if(e.key==='a')go(cur,'A');if(e.key==='b')go(cur,'B');});
+const mat=new THREE.Mesh(new THREE.PlaneGeometry(900,900),new THREE.MeshStandardMaterial({roughness:.9,map:canvasTex(900,900,1.2,(c,W,D)=>{c.fillStyle='#2f5e4a';c.fillRect(0,0,W,D);c.strokeStyle='rgba(255,255,255,.16)';c.lineWidth=.6;for(let x=0;x<=W;x+=10){c.beginPath();c.moveTo(x,0);c.lineTo(x,D);c.stroke();c.beginPath();c.moveTo(0,x);c.lineTo(W,x);c.stroke();}})}));
+mat.rotation.x=-Math.PI/2;mat.position.y=-14;mat.receiveShadow=true;scene.add(mat);
+scene.traverse(o=>{if(o.isMesh&&o!==mat){o.castShadow=!o.material.transparent;o.receiveShadow=true;}});
+function resize(){const w=view.clientWidth,h=view.clientHeight;renderer.setSize(w,h,false);lr.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix();}
+new ResizeObserver(resize).observe(view);resize();
+cam.position.set(150,220,260);ctl.target.set(30,0,0);
+go(cur);
+const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;let last=performance.now();
+function tick(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(animT<1){animT=Math.min(1,animT+dt*1.5);const k=ease(animT);cam.position.lerpVectors(camFrom,camTo,k);ctl.target.lerpVectors(tgtFrom,tgtTo,k);}
+  ctl.update();renderer.render(scene,cam);lr.render(scene,cam);requestAnimationFrame(tick);}
+requestAnimationFrame(tick);
+window.__ready=true;
+</script>
+</body>
+</html>
