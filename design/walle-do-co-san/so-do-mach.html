@@ -69,8 +69,8 @@ code{font-family:var(--f-mono);font-size:13.5px;background:var(--surface-2);bord
 
 <section id="pcb">
   <h2><span class="n">02</span>Bố trí trên 2 tấm PCB (18 × 24 lỗ)</h2>
-  <p class="lead">Mỗi tấm đánh số cột <b>1–18</b> và hàng <b>A–X</b>. Gọi lỗ theo kiểu <b>cột-hàng</b>, ví dụ <b>5E</b> là cột 5 hàng E. Hình nhìn từ <b>mặt trên</b>. <b>Mọi cầu thiếc và dây đều hàn ở mặt dưới</b> (board che kín mặt trên).</p>
-  <div class="note warn"><b>Đếm trước khi hàn:</b> cắm thử board (đã hàn header) xuống tấm, đếm khoảng cách 2 hàng chân. Em vẽ theo <b>9 lỗ</b>: hàng trái cột <b>5</b>, hàng phải cột <b>14</b>. Nếu là <b>10 lỗ</b> thì hàng trái dời sang cột <b>4</b>, mọi chỗ ghi "cột 4" bên trái đổi thành "cột 3". Hàng phải luôn giữ cột 14.</div>
+  <p class="lead">Mỗi tấm đánh số cột <b>1–18</b> và hàng <b>A–X</b>. Gọi lỗ theo kiểu <b>cột-hàng</b>, ví dụ <b>5E</b> là cột 5 hàng E. Hình nhìn từ <b>mặt trên</b>, đúng chiều như ảnh: <b>hàng A ở dưới, X ở trên, cột 1 bên trái</b>. <b>Mọi cầu thiếc và dây đều hàn ở mặt dưới</b> (board che kín mặt trên).</p>
+  <div class="note"><b>Đã đối chiếu ảnh anh đặt board lên tấm:</b> 2 hàng chân cách nhau <b>10 lỗ</b>, hàng TX…GND ở <b>cột 5</b>, hàng 3V3…5V ở <b>cột 15</b>, từ hàng <b>E</b> (ăng-ten) tới hàng <b>X</b> (USB). Hình vẽ đúng chiều như anh cầm: hàng A ở dưới, cột 1 bên trái.</div>
   <h3>Tấm 1 · board ESP32 + 5 servo</h3>
   <div class="fig"><svg id="figT1" role="img" aria-label="Tấm 1"></svg></div>
   <div class="tbl"><table><thead><tr><th>Mối hàn (mặt dưới)</th><th>Làm gì</th></tr></thead><tbody id="t1Rows"></tbody></table></div>
@@ -114,7 +114,7 @@ code{font-family:var(--f-mono);font-size:13.5px;background:var(--surface-2);bord
   <h2><span class="n">06</span>Thứ tự hàn</h2>
   <ol class="steps">
     <li><b>Hàn header</b> vào board ESP32 (2 thanh 20 chân), TOF050C, ampli, mic. Màn dùng hàng chân cong.</li>
-    <li><b>Board xuống tấm 1</b> (cột 5 và 14, hàng E→X), hàn thanh 5V/GND, cắm USB thử: đèn ON sáng, vào được trang cấu hình là chưa hỏng gì.</li>
+    <li><b>Board xuống tấm 1</b> (cột 5 và 15, hàng E→X), hàn thanh 5V/GND, cắm USB thử: đèn ON sáng, vào được trang cấu hình là chưa hỏng gì.</li>
     <li><b>Màn</b> (6 dây tín hiệu + 3V3 + GND). Cắm USB: màn lên hình.</li>
     <li><b>Tấm 2: ampli + loa</b>, nối 5 dây sang tấm 1; <b>mic</b>. Cắm USB: nói chuyện được với robot.</li>
     <li><b>TOF050C, nút chạm</b>, rồi đổi 5 ô trên trang cấu hình.</li>
@@ -194,72 +194,76 @@ const USED=new Set(MODS.flatMap(m=>m.pins.filter(p=>p[1].startsWith('J')).map(p=
 })();
 
 /* ---------- 02 Bố trí 2 tấm PCB ---------- */
+// Vẽ đúng chiều như ảnh thật: hàng A ở dưới, X ở trên, cột 1 bên trái, nhìn mặt trên.
 const ROWS='ABCDEFGHIJKLMNOPQRSTUVWX';
 function drawBoard(id,sp){
-  const s=document.getElementById(id), C=24, OX=250, OY=70, W=OX+17*C+260, H=OY+23*C+80;
+  const s=document.getElementById(id), C=24, OX=250, OY=70, W=OX+17*C+290, H=OY+23*C+80;
   s.setAttribute('viewBox',`0 0 ${W} ${H}`); s.setAttribute('width',W); s.setAttribute('height',H);
-  const X=c=>OX+(c-1)*C, Y=r=>OY+(typeof r==='number'?r:ROWS.indexOf(r))*C;
-  const ry=r=>{if(typeof r==='number')return OY+r*C; const m=r.match(/^([A-X])([+-][\d.]+)?$/); return OY+(ROWS.indexOf(m[1])+(m[2]?+m[2]:0))*C;};
+  const idx=r=>{if(typeof r==='number')return r; const m=r.match(/^([A-X])([+-][\d.]+)?$/); return ROWS.indexOf(m[1])+(m[2]?+m[2]:0);};
+  const X=c=>OX+(c-1)*C, Y=r=>OY+(23-idx(r))*C;
   R(s,OX-20,OY-34,17*C+40,23*C+68,{fill:'#1f7a3d',stroke:'#14532a',rx:6,sw:2});
   for(let c=1;c<=18;c++){T(s,X(c),OY-46,String(c).padStart(2,'0'),{fs:10,mono:true,a:'middle',fill:'var(--muted)'});R(s,X(c)-6,OY-30,12,16,{fill:'#d9d9d9',stroke:'none',rx:5});R(s,X(c)-6,OY+23*C+14,12,16,{fill:'#d9d9d9',stroke:'none',rx:5});}
   for(let r=0;r<24;r++) T(s,OX-8,Y(r),ROWS[r],{fs:9.5,mono:true,a:'middle',fill:'#e6f5ea',fw:700});
   const g0=el(s,'g',{}); for(let c=1;c<=18;c++)for(let r=0;r<24;r++){el(g0,'circle',{cx:X(c),cy:Y(r),r:6.5,fill:'#cfd3d6'});el(g0,'circle',{cx:X(c),cy:Y(r),r:2.6,fill:'#14361f'});}
-  (sp.rails||[]).forEach(([c,r0,r1,col,lab])=>{el(s,'line',{x1:X(c),y1:Y(r0),x2:X(c),y2:Y(r1),stroke:col,'stroke-width':7,'stroke-linecap':'round',opacity:.92});if(lab)T(s,X(c),Y(r1)+(r1==='X'?24:20),lab,{fs:10,fw:700,a:'middle',fill:'#fff'});});
-  (sp.foot||[]).forEach(f=>{R(s,X(f.c0)-C*.5,ry(f.r0)-C*.5,(f.c1-f.c0+1)*C,(ROWS.indexOf(f.r1)-ROWS.indexOf(f.r0)+1)*C,{fill:f.col,stroke:f.stroke||'#000',rx:6,sw:1.5}).setAttribute('fill-opacity',f.op??.55);T(s,X((f.c0+f.c1)/2),ry(f.r0)-C*.5+14,f.t,{fs:11.5,fw:700,a:'middle',fill:'#fff'});});
-  (sp.wires||[]).forEach(([pts,col,lab])=>{const d='M'+pts.map(([c,r])=>`${X(c)} ${ry(r)}`).join(' L');el(s,'path',{d,fill:'none',stroke:'#0b0b0b','stroke-width':5.4,'stroke-linejoin':'round',opacity:.55});el(s,'path',{d,fill:'none',stroke:col,'stroke-width':3,'stroke-dasharray':'8 5','stroke-linejoin':'round'});});
+  (sp.rails||[]).forEach(([c,r0,r1,col])=>{el(s,'line',{x1:X(c),y1:Y(r0),x2:X(c),y2:Y(r1),stroke:col,'stroke-width':7,'stroke-linecap':'round',opacity:.92});});
+  (sp.foot||[]).forEach(f=>{const y0=Math.min(Y(f.r0),Y(f.r1))-C*.5,h=Math.abs(Y(f.r1)-Y(f.r0))+C;R(s,X(f.c0)-C*.5,y0,(f.c1-f.c0+1)*C,h,{fill:f.col,stroke:f.stroke||'#000',rx:6,sw:1.5}).setAttribute('fill-opacity',f.op??.55);if(f.t)T(s,X((f.c0+f.c1)/2),f.ty==='bottom'?y0+h-12:y0+14,f.t,{fs:11,fw:700,a:'middle',fill:'#fff'});});
+  (sp.wires||[]).forEach(([pts,col])=>{const d='M'+pts.map(([c,r])=>`${X(c)} ${Y(r)}`).join(' L');el(s,'path',{d,fill:'none',stroke:'#0b0b0b','stroke-width':5.4,'stroke-linejoin':'round',opacity:.55});el(s,'path',{d,fill:'none',stroke:col,'stroke-width':3,'stroke-dasharray':'8 5','stroke-linejoin':'round'});});
   (sp.bridges||[]).forEach(([r,c0,c1])=>{el(s,'line',{x1:X(c0),y1:Y(r),x2:X(c1),y2:Y(r),stroke:'#6b7076','stroke-width':11,'stroke-linecap':'round'});el(s,'line',{x1:X(c0),y1:Y(r),x2:X(c1),y2:Y(r),stroke:'#e4e7ea','stroke-width':7,'stroke-linecap':'round'});});
   (sp.res||[]).forEach(([c,r0,r1])=>{const y0=Y(r0),y1=Y(r1);el(s,'line',{x1:X(c),y1:y0,x2:X(c),y2:y1,stroke:'#bbb','stroke-width':2});R(s,X(c)-5,(y0+y1)/2-14,10,28,{fill:'#d7c49e',stroke:'#8a7a5a',rx:4});});
   (sp.caps||[]).forEach(([c,r])=>{el(s,'circle',{cx:X(c)+C/2,cy:Y(r),r:11,fill:'#1f2f6a',stroke:'#c9d2e6','stroke-width':2});T(s,X(c)+C/2,Y(r),'470µF',{fs:6.5,a:'middle',fill:'#fff',fw:700});});
   (sp.hdr||[]).forEach(([c0,r,n])=>{for(let k=0;k<n;k++){R(s,X(c0+k)-9,Y(r)-9,18,18,{fill:'#111',stroke:'#000',rx:2,sw:1});el(s,'circle',{cx:X(c0+k),cy:Y(r),r:3,fill:'#d8b44a'});}});
   (sp.pins||[]).forEach(([c,r,lab,a])=>{el(s,'circle',{cx:X(c),cy:Y(r),r:6,fill:'#e2c36a',stroke:'#8a6a1a'});if(lab)T(s,X(c)+(a==='end'?-11:11),Y(r),lab,{fs:9.5,mono:true,fw:700,a:a||'start',fill:'#fff'});});
   (sp.left||[]).forEach(([c,r,t,col])=>{const y=Y(r);el(s,'line',{x1:OX-40,y1:y,x2:X(c),y2:y,stroke:col||'#ffe08a','stroke-width':1.2,'stroke-dasharray':'2 3'});T(s,OX-44,y,t,{fs:11,a:'end',fill:'var(--ink)',fw:600});});
-  (sp.right||[]).forEach(([c,r,t,col])=>{const y=ry(r);el(s,'line',{x1:X(c),y1:y,x2:X(18)+40,y2:y,stroke:col||'#ffe08a','stroke-width':1.2,'stroke-dasharray':'2 3'});T(s,X(18)+44,y,t,{fs:11,fill:'var(--ink)',fw:600});});
+  (sp.right||[]).forEach(([c,r,t,col])=>{const y=Y(r);el(s,'line',{x1:X(c),y1:y,x2:X(18)+40,y2:y,stroke:col||'#ffe08a','stroke-width':1.2,'stroke-dasharray':'2 3'});T(s,X(18)+44,y,t,{fs:11,fill:'var(--ink)',fw:600});});
 }
-const J1C=5, J3C=14;
-const J1map={}, J3map={}; J1.forEach((n,i)=>J1map[n]=ROWS[i+4]); J3.forEach((n,i)=>J3map[n]=ROWS[i+4]);
+// Tấm 1: hàng chân TX…GND ở cột 5, hàng 3V3…5V ở cột 15 (cách 10 lỗ), từ hàng E tới hàng X
+const J3C=5, J1C=15;
+const J1row={}, J3row={}; J1.forEach((n,i)=>J1row[n]=ROWS[i+4]); J3.forEach((n,i)=>J3row[n]=ROWS[i+4]);
+const RPAD=['G','H','I','J','K','L','M','N','O','P','R','S','T','U','V','W'];
 drawBoard('figT1',{
-  rails:[[17,'A','X','#d83a2e','5V'],[18,'A','X','#2a2a2a','GND'],[1,'A','X','#2a2a2a'],[2,'A','F','#f08a24']],
-  foot:[{c0:4,c1:15,r0:'B',r1:'X',col:'#16181c',op:.42,t:'ESP32 hàn ở mặt trên · USB chìa ra mép X'}],
-  wires:[[[[5,'X'],[5,'X+.7'],[17,'X+.7'],[17,'X']],'#ff6b5e'],[[[14,'X'],[14,'X+.35'],[18,'X+.35'],[18,'X']],'#cfcfcf'],[[[4,'U'],[9.5,'U'],[9.5,'K'],[16,'K']],'#ffb347'],[[[1,'A'],[1,'A-.62'],[18,'A-.62'],[18,'A']],'#cfcfcf']],
-  bridges:[['E',2,5],['G',14,16],['H',14,16],['I',14,16],['J',14,16],['U',14,15],...['G','H','I','J','K','L','M','N','O','P','R','S','T','U','V','W'].map(r=>[r,4,5])],
-  caps:[[17,'B']],
-  hdr:[[16,'G',3],[16,'H',3],[16,'I',3],[16,'J',3],[16,'K',3]],
-  pins:[...J1.map((n,i)=>[J1C,ROWS[i+4],n==='RST'?'EN':n]),...J3.map((n,i)=>[J3C,ROWS[i+4],n==='G'?'GND':n,'end'])],
-  left:[[4,'G','← mic WS'],[4,'H','← mic SCK'],[4,'I','← mic SD'],[4,'J','→ tấm 2 DIN'],[4,'K','→ tấm 2 BCLK'],[4,'L','→ tấm 2 LRC'],[4,'M','← TOF SDA'],[4,'N','← màn RST'],[4,'O','← màn DC'],[4,'P','← TOF SCL'],[4,'R','← màn SCL'],[4,'S','← màn SDA'],[4,'T','← tấm 2 đo pin'],[4,'V','← màn BLK'],[4,'W','← màn CS'],[2,'C','3V3 → màn, mic, TOF, chạm','#f08a24'],[1,'D','GND → màn, mic, TOF, chạm','#bbb']],
-  right:[[18,'B','tụ 470 µF (chân dài → cột 17)'],[18,'C','← tấm 2: 5V (17C) · GND (18C)'],[18,'G','servo bánh trái · GPIO1'],[18,'H','servo bánh phải · GPIO2'],[18,'I','servo tay trái · GPIO42'],[18,'J','servo tay phải · GPIO41'],[18,'K','servo cổ · GPIO12'],[15,'U','← nút chạm I/O (GPIO21)']],
+  rails:[[1,'A','X','#2a2a2a'],[2,'A','X','#d83a2e'],[18,'A','X','#2a2a2a'],[15,'A','E','#f08a24']],
+  foot:[{c0:5,c1:15,r0:'E',r1:'X',col:'#16181c',op:.42,t:'ESP32 · 2 cổng USB chìa ra mép X'},{c0:7,c1:14,r0:'A',r1:'D',col:'#16181c',op:.42,t:'ăng-ten',ty:'bottom'}],
+  wires:[[[[15,'X'],[15,'X+.7'],[2,'X+.7'],[2,'X']],'#ff6b5e'],[[[5,'X'],[5,'X+.35'],[1,'X+.35'],[1,'X']],'#cfcfcf'],[[[16,'U'],[10,'U'],[10,'K'],[3,'K']],'#ffb347'],[[[1,'A'],[1,'A-.62'],[18,'A-.62'],[18,'A']],'#cfcfcf']],
+  bridges:[['G',3,5],['H',3,5],['I',3,5],['J',3,5],['U',4,5],...RPAD.map(r=>[r,15,16])],
+  caps:[[1,'B']],
+  hdr:[[1,'G',3],[1,'H',3],[1,'I',3],[1,'J',3],[1,'K',3]],
+  pins:[...J3.map((n,i)=>[J3C,ROWS[i+4],n==='G'?'GND':n]),...J1.map((n,i)=>[J1C,ROWS[i+4],n==='RST'?'EN':n,'end'])],
+  left:[[1,'G','servo bánh trái · GPIO1'],[1,'H','servo bánh phải · GPIO2'],[1,'I','servo tay trái · GPIO42'],[1,'J','servo tay phải · GPIO41'],[1,'K','servo cổ · GPIO12'],[4,'U','← nút chạm I/O (GPIO21)'],[1,'B','tụ 470 µF (chân dài → cột 2)'],[1,'C','← tấm 2: 5V vào 2C · GND vào 1C'],[1,'E','cột 1 = GND · cột 2 = 5V','#bbb']],
+  right:[[16,'G','← mic WS (4)'],[16,'H','← mic SCK (5)'],[16,'I','← mic SD (6)'],[16,'J','→ tấm 2 DIN (7)'],[16,'K','→ tấm 2 BCLK (15)'],[16,'L','→ tấm 2 LRC (16)'],[16,'M','← TOF SDA (17)'],[16,'N','← màn RST (18)'],[16,'O','← màn DC (8)'],[16,'P','← TOF SCL (3)'],[16,'R','← màn SCL (9)'],[16,'S','← màn SDA (10)'],[16,'T','← tấm 2 đo pin (11)'],[16,'U','→ dây sang servo cổ 3K (12)'],[16,'V','← màn BLK (13)'],[16,'W','← màn CS (14)'],[15,'C','3V3 (cột 15, hàng A–D) → màn, mic, TOF, chạm','#f08a24'],[18,'E','cột 18 = GND → màn, mic, TOF, chạm','#bbb']],
 });
 drawBoard('figT2',{
-  rails:[[17,'A','X','#d83a2e','5V'],[18,'A','X','#2a2a2a','GND']],
-  foot:[{c0:3,c1:10,r0:'B',r1:'J',col:'#1d3a8a',op:.6,t:'MAX98357A'}],
-  wires:[[[[3,'H'],[3,'H+.45'],[18,'H+.45'],[18,'H']],'#cfcfcf'],[[[3,'I'],[3,'I+.45'],[17,'I+.45'],[17,'I']],'#ff6b5e'],[[[8,'V'],[8,'V+.45'],[18,'V+.45'],[18,'V']],'#cfcfcf']],
+  rails:[[17,'A','X','#d83a2e'],[18,'A','X','#2a2a2a']],
+  foot:[{c0:3,c1:10,r0:'B',r1:'J',col:'#1d3a8a',op:.6,t:'MAX98357A',ty:'bottom'}],
+  wires:[[[[3,'H'],[3,'H-.45'],[18,'H-.45'],[18,'H']],'#cfcfcf'],[[[3,'I'],[3,'I-.45'],[17,'I-.45'],[17,'I']],'#ff6b5e'],[[[8,'V'],[8,'V-.45'],[18,'V-.45'],[18,'V']],'#cfcfcf']],
   bridges:[['C',2,3],['D',2,3],['E',2,3],['N',5,6],['R',6,8],['V',7,8]],
   res:[[6,'N','R'],[7,'R','V']],
   caps:[[17,'K']],
   hdr:[[9,'E',1],[10,'E',1]],
   pins:[[3,'C','LRC'],[3,'D','BCLK'],[3,'E','DIN'],[3,'F','GAIN'],[3,'G','SD'],[3,'H','GND'],[3,'I','Vin']],
-  left:[[2,'C','← tấm 1 LRC (GPIO16)'],[2,'D','← tấm 1 BCLK (GPIO15)'],[2,'E','← tấm 1 DIN (GPIO7)'],[5,'N','← pin + (từ chấm B+ của V713)'],[8,'R','→ tấm 1 GPIO11 (đo pin)']],
-  right:[[18,'A','→ tấm 1: 17C (5V) · 18C (GND)'],[10,'E','cọc vít + − trên ampli → loa','#9fc3ff'],[18,'K','tụ 470 µF (chân dài → cột 17)'],[18,'U','đèn Edison: + vào 17U · − vào 18U'],[18,'X','← công tắc 5V (17X) · V713 5V− (18X)']],
+  left:[[2,'C','← tấm 1 LRC (16L)'],[2,'D','← tấm 1 BCLK (16K)'],[2,'E','← tấm 1 DIN (16J)'],[5,'N','← pin + (từ chấm B+ của V713)'],[8,'R','→ tấm 1 16T (GPIO11, đo pin)']],
+  right:[[18,'A','→ tấm 1: 17A → 2C (5V) · 18A → 1C (GND)'],[10,'E','cọc vít + − trên ampli → loa','#9fc3ff'],[18,'K','tụ 470 µF (chân dài → cột 17)'],[18,'U','đèn Edison: + vào 17U · − vào 18U'],[18,'X','← công tắc 5V (17X) · V713 5V− (18X)'],[18,'M','cột 17 = 5V · cột 18 = GND','#bbb']],
 });
 const T1=[
- ['Hàng chân board','Hàn 2 thanh header vào board (nhựa đen ở mặt dưới board). Cắm: hàng trái cột 5, hàng phải cột 14, từ hàng E (3V3 · TX) tới hàng X (5V · GND). Hàn 40 chân ở mặt dưới tấm.'],
- ['Cột 17, 18 (A→X)','Dây đỏ tuốt vỏ hàn dọc cột 17 = thanh 5V. Dây đen dọc cột 18 = thanh GND.'],
- ['Cột 1 (A→X), cột 2 (A→F)','Cột 1 = GND phụ, cột 2 = 3V3, cho 4 module ở xa (màn, mic, TOF, nút chạm).'],
- ['Cầu 2E–5E','Nối chân 3V3 của board sang thanh 3V3 cột 2.'],
- ['Dây 1A → 18A','Nối GND phụ cột 1 với thanh GND cột 18 (dây có vỏ, đi mặt dưới dọc mép A).'],
- ['Dây 5X → 17X · dây 14X → 18X','Chân 5V board vào thanh 5V, chân GND board vào thanh GND. Dây có vỏ.'],
- ['5 cụm header 3 chân ở cột 16–17–18, hàng G, H, I, J, K','Chân giữa tự nằm trên thanh 5V, chân ngoài trên thanh GND. Cắm servo: dây nâu ra cột 18.'],
- ['Cầu G, H, I, J: 14→16','Chân GPIO 1, 2, 42, 41 của board sang chân tín hiệu servo. <b>Hàng K không cầu</b> (14K là GPIO40, bỏ trống).'],
- ['Dây 4U → 16K','Chân GPIO12 sang servo cổ. Dây có vỏ, đi dưới board.'],
- ['Cầu 4–5 các hàng G H I J K L M N O P R S T U V W','Mỗi chân dùng tới có lỗ cột 4 kế bên để hàn dây đi xa (xem nhãn bên trái hình). Hàng Q (46) không cầu.'],
- ['Cầu 14U–15U','GPIO21: hàn dây nút chạm vào 15U.'],
- ['Tụ 17B–18B','Chân dài (+) vào 17B. Không có tụ thì bỏ qua.'],
+ ['Hàng chân board','Hàn 2 thanh header vào board (nhựa đen ở mặt dưới board). Cắm như ảnh: ăng-ten về hàng A, USB về hàng X. Hàng TX…GND ở <b>cột 5</b>, hàng 3V3…5V ở <b>cột 15</b>, từ hàng E tới hàng X. Hàn 40 chân.'],
+ ['Cột 1 · cột 2 (A→X)','Dây đen tuốt vỏ hàn dọc cột 1 = thanh GND. Dây đỏ dọc cột 2 = thanh 5V (cho servo).'],
+ ['Cột 15 (A→E)','Dây tuốt vỏ hàn từ 15E (chân 3V3) xuống 15A = thanh 3V3, 4 lỗ A–D cho 3V3 của màn, mic, TOF, nút chạm.'],
+ ['Cột 18 (A→X)','Dây đen dọc cột 18 = GND cho màn, mic, TOF, nút chạm.'],
+ ['Dây 1A → 18A','Nối GND cột 1 với GND cột 18 (dây có vỏ, đi mặt dưới dọc mép A).'],
+ ['Dây 15X → 2X · dây 5X → 1X','Chân 5V board vào thanh 5V, chân GND board vào thanh GND. Dây có vỏ.'],
+ ['5 cụm header 3 chân ở cột 1–2–3, hàng G H I J K','Cột 1 = GND (dây nâu servo), cột 2 = 5V (đỏ), cột 3 = tín hiệu (cam). Chân 1 và 2 tự nằm trên 2 thanh.'],
+ ['Cầu G, H, I, J: 3→5','GPIO 1, 2, 42, 41 sang chân tín hiệu servo bánh trái, bánh phải, tay trái, tay phải. <b>Hàng K không cầu</b> (5K là GPIO40).'],
+ ['Dây 16U → 3K','GPIO12 sang servo cổ (dây có vỏ, đi dưới board).'],
+ ['Cầu 15–16 hàng G H I J K L M N O P R S T U V W','Lỗ cột 16 kế bên mỗi chân để hàn dây đi xa (nhãn bên phải hình). Hàng Q (46) không cầu. Cột 17 để trống cho khỏi dính thiếc sang cột 18.'],
+ ['Cầu 4U–5U','GPIO21: dây nút chạm hàn vào 4U.'],
+ ['Tụ 1B–2B','Chân dài (+) vào 2B (5V). Không có tụ thì bỏ qua.'],
+ ['2C · 1C','Dây 5V và GND từ tấm 2 (17A, 18A) vào đây.'],
 ];
 const T2=[
- ['Ampli: 7 chân ở cột 3, hàng C → I','Thứ tự LRC, BCLK, DIN, GAIN, SD, GND, Vin. Đối chiếu chữ in trên mạch, nếu khác thứ tự thì dời nhãn theo chữ in.'],
- ['Cầu 2–3 hàng C, D, E','Hàn dây từ tấm 1 vào 2C (GPIO16), 2D (GPIO15), 2E (GPIO7).'],
- ['Dây 3H → 18H · dây 3I → 17I','GND ampli vào thanh GND, Vin ampli vào thanh 5V.'],
- ['Cột 17, 18 (A→X)','Thanh 5V và GND như tấm 1. Dây 17A → tấm 1 17C, dây 18A → tấm 1 18C.'],
- ['Trở 1: 6N–6R · trở 2: 7R–7V','Cầu thiếc 5N–6N, 6R–8R, 7V–8V. Dây từ chấm B+ V713 vào 5N. Dây 8R → tấm 1 4T (GPIO11). Dây 8V → 18V.'],
+ ['Ampli: 7 chân ở cột 3, hàng C → I','Thứ tự LRC, BCLK, DIN, GAIN, SD, GND, Vin. Đối chiếu chữ in trên mạch, nếu khác thứ tự thì theo chữ in.'],
+ ['Cầu 2–3 hàng C, D, E','Dây từ tấm 1: 16L (GPIO16) vào 2C, 16K (GPIO15) vào 2D, 16J (GPIO7) vào 2E.'],
+ ['Dây 3H → 18H · dây 3I → 17I','GND ampli vào thanh GND, Vin ampli vào thanh 5V. GAIN, SD để trống.'],
+ ['Cột 17, 18 (A→X)','Thanh 5V và GND. Dây 17A → tấm 1 2C, dây 18A → tấm 1 1C.'],
+ ['Trở 1: 6N–6R · trở 2: 7R–7V','Cầu thiếc 5N–6N, 6R–8R, 7V–8V. Dây từ chấm B+ V713 vào 5N. Dây 8R → tấm 1 16T (GPIO11). Dây 8V → 18V.'],
  ['Tụ 17K–18K','Chân dài (+) vào 17K.'],
  ['17X · 18X','Dây 5V sau công tắc vào 17X, dây 5V− của V713 vào 18X.'],
  ['17U · 18U','Đèn Edison: + bóng 1 vào 17U, − bóng 2 vào 18U (2 bóng nối tiếp).'],
