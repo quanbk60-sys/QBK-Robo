@@ -15,10 +15,14 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);fo
 .app{display:grid;grid-template-columns:minmax(0,1fr) 390px;min-height:100vh}
 #view{position:relative;min-height:60vh;background:radial-gradient(ellipse at 50% 35%,#fdfcf9 0%,#ebe7de 60%,#d9d4c9 100%);overflow:hidden}
 #view canvas{display:block;width:100%;height:100%}
-.lbl{font:600 12px var(--f-body);color:#1b2128;background:rgba(255,255,255,.95);border:1.5px solid #c9741c;border-radius:7px;padding:3px 8px;white-space:nowrap;pointer-events:none;box-shadow:0 2px 6px rgba(0,0,0,.18)}
+.lbl{font:600 13px var(--f-body);color:#1b2128;background:rgba(255,255,255,.95);border:1.5px solid #c9741c;border-radius:7px;padding:3px 8px;white-space:nowrap;pointer-events:none;box-shadow:0 2px 6px rgba(0,0,0,.18)}
 .lbl small{display:block;font-weight:500;color:#7a4a14;font-size:11px}
-.pinl{font:700 10.5px ui-monospace,Menlo,Consolas,monospace;color:#fff;background:rgba(27,33,40,.88);border-radius:4px;padding:1px 5px;white-space:nowrap;pointer-events:none}
+.pinl{font:700 11.5px ui-monospace,Menlo,Consolas,monospace;color:#fff;background:rgba(27,33,40,.88);border-radius:4px;padding:1px 5px;white-space:nowrap;pointer-events:none}
 .pinl.g{background:#9a4f0e}
+.face{font:800 13px var(--f-body);color:#fff;background:#14532a;border:2px solid #fff;border-radius:6px;padding:2px 9px;white-space:nowrap;pointer-events:none;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.tools{display:flex;flex-wrap:wrap;gap:6px;margin:-4px 0 12px}
+.tools button{flex:1 1 30%;font:600 12.5px var(--f-body);height:34px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.tools button.on{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
 .side{background:var(--surface);border-left:1px solid var(--line);padding:20px 20px 28px;overflow-y:auto;max-height:100vh}
 .eyebrow{font:600 11.5px var(--f-body);letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
 h1{font-family:var(--f-display);font-size:30px;line-height:1.05;margin:4px 0 12px}
@@ -52,6 +56,7 @@ body.shot .side{display:none} body.shot .app{grid-template-columns:1fr} body.sho
     <h1>QBK-Robo Wall-E · hàn mạch 3D</h1>
     <div class="steps" id="stepBtns"></div>
     <div class="views"><button id="vA" class="on">Hình A</button><button id="vB">Hình B</button></div>
+    <div class="tools"><button id="tTop">Nhìn từ trên</button><button id="tTilt">Nhìn nghiêng</button><button id="tFlip">Lật tấm</button><button id="tSpin">Tự xoay</button><button id="tReset">Về góc đầu</button></div>
     <div class="grp" id="sGrp"></div>
     <h2 id="sTitle"></h2>
     <div class="stxt" id="sText"></div>
@@ -143,8 +148,13 @@ function battery18650(){const g=new THREE.Group();const t=canvasTex(58,18,10,(c,
   const b=new THREE.Mesh(new THREE.CylinderGeometry(9.2,9.2,63,40,1,true),new THREE.MeshStandardMaterial({map:t,roughness:.35,metalness:.1})); b.rotation.x=Math.PI/2; g.add(b);
   for(const s of [-1,1]){const cap=cyl(8.8,1.2,metal(0xcfd3d6));cap.rotation.x=Math.PI/2;cap.position.z=s*32;g.add(cap);} const tip=cyl(3,1.2,metal(0xd9dde0));tip.rotation.x=Math.PI/2;tip.position.z=33.2;g.add(tip); return g;}
 function holder(){const g=new THREE.Group();const m=M(0x1b1c1e,{roughness:.7});g.add(at(box(41,2,77,m),0,-9,0));for(const s of [-1,1]){g.add(at(box(41,14,2,m),0,-2,s*37.5));g.add(at(box(1.6,9,77,m),s*19.7,-4.5,0));}g.add(at(box(1.2,8,77,m),0,-5,0));
+  // song song: 2 lò xo cùng đầu −z, 2 tấm phẳng cùng đầu +z, có thanh nối chung
   for(const sx of [-10,10]){const sp=new THREE.Mesh(new THREE.TorusKnotGeometry(2.4,.35,40,6,1,6),metal(0xd0d0d0));sp.position.set(sx,0,-35.2);g.add(sp);g.add(at(box(6,6,.6,metal(0xd0d0d0)),sx,0,35.6));}
-  for(const s of [-10,10]){const b=battery18650();b.position.set(s,0,-.6);b.rotation.y=s<0?0:Math.PI;g.add(b);} return g;}
+  g.add(at(box(26,1.4,.6,metal(0xc8ccd0)),0,-4,36.6)); g.add(at(box(26,1.4,.6,metal(0xc8ccd0)),0,-4,-36.6));
+  for(const s of [-10,10]){const b=battery18650();b.position.set(s,0,-.6);b.rotation.y=0;g.add(b);}
+  const lead=(z,col)=>{const cv=new THREE.CatmullRomCurve3([V(12,-3,z),V(15,3,z+(z>0?1.5:-1.5)),V(17,6,z+(z>0?3:-3))]);g.add(new THREE.Mesh(new THREE.TubeGeometry(cv,20,.75,8,false),M(col)));};
+  lead(38.2,0xd83a2e); lead(-38.2,0x2a2a2a);
+  g.userData.plus=V(17,6,41.2); g.userData.minus=V(17,6,-41.2); return g;}
 function servo(col,label){const g=new THREE.Group();const m=M(col,{roughness:.35,transparent:col===0x2a5bd7,opacity:.92});
   g.add(rbox(11.8,22.7,22.5,.8,m)); g.add(at(box(11.8,2.5,32.5,m),0,3.9,0));
   for(const s of [-1,1]){g.add(at(cyl(1.1,2.6,M(0x111111)),0,3.9,s*14.2));}
@@ -187,10 +197,13 @@ function pcbBoard(name){
     for(let col=1;col<=18;col++)for(const r of [-1.45,24.45]){const x=cx(HX(col)),y=cz((11.5-r)*P);c.fillStyle='#d8dcdf';c.fillRect(x-.8,y-1.2,1.6,2.4);}
     for(let col=1;col<=18;col++)for(const r of [-.62,23.62])txt(c,String(col).padStart(2,'0'),cx(HX(col)),cz((11.5-r)*P),1.05,'#f2fff5');
     for(let r=0;r<24;r++)for(const xs of [-23.3,23.3])txt(c,ROWS[r],cx(xs),cz(HZ(r)),1.25,'#f2fff5');
+    if(!mirror) txt(c,'DY-5cmx7cm  2.54MM  22402A-18',cx(-24.45),cz(-6),.8,'#f2fff5','center',true,-90);
   };
   const mk=(mirror)=>{const t=canvasTex(W,D,22,draw(mirror));const m=new THREE.Mesh(new THREE.PlaneGeometry(W,D),new THREE.MeshStandardMaterial({map:t,roughness:.5}));m.rotation.x=-Math.PI/2;return m;};
   const top=mk(false); top.position.y=.012; g.add(top);
   const bg=new THREE.Group(); bg.rotation.z=Math.PI; const bot=mk(true); bot.position.y=1.612; bg.add(bot); g.add(bg);
+  const fl=(t,y)=>{const d=document.createElement('div');d.className='face';d.textContent=t;const o=new CSS2DObject(d);o.position.set(0,y,38.5);g.add(o);return o;};
+  g.userData.faceTop=fl('MẶT TRÊN · '+name.replace('T','tấm '),1.5); g.userData.faceBot=fl('MẶT DƯỚI · '+name.replace('T','tấm ')+' (lật ngang)',-3.2);
   g.userData.name=name; return g;
 }
 
@@ -235,7 +248,7 @@ function bridge(B,r,c0,c1,step,lab){const g=new THREE.Group();const a=hl(c0,r,BO
   const m=new THREE.Mesh(new THREE.CapsuleGeometry(.95,len,6,12),metal(0xdfe3e6));m.rotation.z=Math.PI/2;m.position.copy(a.clone().lerp(b,.5));m.scale.set(.6,1,1);g.add(m);
   const it=add(g,{parent:B,step}); if(lab) it.chips.push(chip(B,lab,a.clone().lerp(b,.5).add(V(0,-3,0)))); return it;}
 function rail(B,c,r0,r1,col,step,lab){const g=new THREE.Group();const a=hl(c,r0,BOT-.9),b=hl(c,r1,BOT-.9);const len=a.distanceTo(b);
-  const m=cyl(.5,len,M(col,{roughness:.45}),10);m.rotation.x=Math.PI/2;m.position.copy(a.clone().lerp(b,.5));g.add(m);
+  const m=cyl(.5,len,metal(0xd2b48a),10);m.rotation.x=Math.PI/2;m.position.copy(a.clone().lerp(b,.5));g.add(m);
   const i0=Math.min(ri(r0),ri(r1)),i1=Math.max(ri(r0),ri(r1));for(let k=i0;k<=i1;k++){const s=new THREE.Mesh(new THREE.SphereGeometry(.85,10,8),metal(0xdfe3e6));s.scale.y=.5;s.position.copy(hl(c,k,BOT-.45));g.add(s);}
   const it=add(g,{parent:B,step}); if(lab) it.chips.push(chip(B,lab,a.clone().lerp(b,.5).add(V(0,-3,0)),'g')); return it;}
 function uwire(B,pts,col,step,la,lb){const P3=[];pts.forEach(([c,r],k)=>{const y=BOT-1.7;if(k===0)P3.push(hl(c,r,BOT-.4));P3.push(hl(c,r,y));if(k===pts.length-1)P3.push(hl(c,r,BOT-.4));});
@@ -279,7 +292,7 @@ const SRV=[['G','1','bánh trái'],['H','2','bánh phải'],['I','42','tay trái
 SRV.forEach(([r,g,lab],k)=>hdr3(T1,1,r,10,'h'+r));
 {const it=byId.hG; const d=document.createElement('div');d.className='lbl';d.innerHTML='5 header 3 chân · cột 1–2–3, hàng G→K<small>cột 1 GND · cột 2 5V · cột 3 tín hiệu</small>';const l=new CSS2DObject(d);l.position.copy(hl(2,'I',14));T1.add(l);it.chips.push(l);}
 SRV.slice(0,4).forEach(([r,g])=>bridge(T1,r,3,5,11,'3→5 · '+r+' (GPIO'+g+')'));
-uwire(T1,[[16,'U'],[10,'U'],[10,'K'],[3,'K']],0xffa62b,11,'16U (GPIO12)','3K (servo cổ)');
+uwire(T1,[[16,'U'],[10,'U'],[10,'K'],[3,'K']],0xd83a2e,11,'16U (GPIO12)','3K (servo cổ)');
 // Bước 12: cầu 15–16 và 4U–5U
 const PAD={G:'4',H:'5',I:'6',J:'7',K:'15',L:'16',M:'17',N:'18',O:'8',P:'3',R:'9',S:'10',T:'11',U:'12',V:'13',W:'14'};
 Object.entries(PAD).forEach(([r,g])=>bridge(T1,r,15,16,12,null));
@@ -289,15 +302,15 @@ bridge(T1,'U',4,5,12,'4U–5U (GPIO21)');
 const capT1=capacitor(); capT1.position.set((HX(1)+HX(2))/2,10.5,HZ('B')); capT1.rotation.y=Math.PI/2; add(capT1,{id:'capT1',parent:T1,step:13,label:'Tụ 470 µF<small>chân dài (+) vào 2B, chân ngắn vào 1B</small>',lpos:V(0,10,0)}); blob(T1,1,'B',13); blob(T1,2,'B',13);
 // Bước 14: màn
 const scrM=tft(); scrM.position.set(-48,1,-80); scrM.rotation.y=Math.PI/2; const scr=add(scrM,{id:'scr',step:14,off:true,label:'Màn 1.8" ST7735<small>hàn hàng chân cong, nối dây theo chữ in</small>',lpos:V(0,8,0)});
-const SCRW=[['SCL','R','GPIO9',0x8a4fd0],['SDA','S','GPIO10',0x8a4fd0],['DC','O','GPIO8',0x8a4fd0],['RST','N','GPIO18',0x8a4fd0],['CS','W','GPIO14',0x8a4fd0],['BLK','V','GPIO13',0x8a4fd0]];
+const SCRW=[['SCL','R','GPIO9',0xd83a2e],['SDA','S','GPIO10',0xd83a2e],['DC','O','GPIO8',0xd83a2e],['RST','N','GPIO18',0xd83a2e],['CS','W','GPIO14',0xd83a2e],['BLK','V','GPIO13',0xd83a2e]];
 SCRW.forEach(([n,r,g,col])=>twire(mpin(scr,n),T1,16,r,col,14,n,'16'+r+' · '+g));
-twire(mpin(scr,'VDD'),T1,15,'D',0xf08a24,14,'VDD','15D · 3V3'); twire(mpin(scr,'GND'),T1,18,'W',0x2a2a2a,14,'GND','18W');
+twire(mpin(scr,'VDD'),T1,15,'D',0xd83a2e,14,'VDD','15D · 3V3'); twire(mpin(scr,'GND'),T1,18,'W',0x2a2a2a,14,'GND','18W');
 // Bước 15: thử màn
 add(usbCable(80),{id:'usb2',step:15,until:15,off:true}); byId.usb2.obj.position.copy(usb.position);
 // Bước 16: mic
 const micM=inmp441(); micM.position.set(38,1,-62); const mic=add(micM,{id:'mic',step:16,off:true,label:'Mic INMP441<small>hàn 2 header 3 chân</small>',lpos:V(0,8,0)});
-[['WS','G','GPIO4'],['SCK','H','GPIO5'],['SD','I','GPIO6']].forEach(([n,r,g])=>twire(mpin(mic,n),T1,16,r,0x2f6fdc,16,n,'16'+r+' · '+g));
-twire(mpin(mic,'VDD'),T1,15,'C',0xf08a24,16,'VDD','15C · 3V3'); twire(mpin(mic,'GND'),T1,18,'J',0x2a2a2a,16,'GND','18J'); twire(mpin(mic,'L/R'),T1,18,'I',0x2a2a2a,16,'L/R','18I');
+[['WS','G','GPIO4'],['SCK','H','GPIO5'],['SD','I','GPIO6']].forEach(([n,r,g])=>twire(mpin(mic,n),T1,16,r,0xd83a2e,16,n,'16'+r+' · '+g));
+twire(mpin(mic,'VDD'),T1,15,'C',0xd83a2e,16,'VDD','15C · 3V3'); twire(mpin(mic,'GND'),T1,18,'J',0x2a2a2a,16,'GND','18J'); twire(mpin(mic,'L/R'),T1,18,'I',0x2a2a2a,16,'L/R','18I');
 // Bước 17: tấm 2 + ampli (header cột 3: C Vin · D GND · E SD · F GAIN · G DIN · H BCLK · I LRC)
 const ampM=maxAmp(); ampM.rotation.y=-Math.PI/2; ampM.position.set(HX(3)+7.6,3.5+.8,HZ('F')); const amp=add(ampM,{id:'amp',parent:T2,step:17,label:'Ampli MAX98357A · header ở cột 3, hàng C→I<small>C Vin · D GND · E SD · F GAIN · G DIN · H BCLK · I LRC</small>',lpos:V(0,12,0)});
 for(let k=2;k<=8;k++){ const p=hl(3,k); T2.add(at(box(2.5,2.5,2.5,M(0x151515)),p.x,1.25,p.z)); } // nhựa header dưới ampli
@@ -309,9 +322,9 @@ uwire(T2,[[3,'D'],[3,'D-.45'],[18,'D-.45'],[18,'D']],0x2a2a2a,18,'3D GND','18D')
 // Bước 19: nối tấm 1 ↔ tấm 2
 const lw=(Ba,ca,ra,Bb,cb,rb,col,step,la,lb)=>twire(hw(Ba,ca,ra,.2),Bb,cb,rb,col,step,la,lb,{na:V(0,5,0)});
 const lw2=(Ba,ca,ra,col,step)=>blob(Ba,ca,ra,step);
-lw(T1,16,'J',T2,2,'G',0x169c94,19,'16J GPIO7','2G DIN'); lw2(T1,16,'J',0,19);
-lw(T1,16,'K',T2,2,'H',0x169c94,19,'16K GPIO15','2H BCLK'); lw2(T1,16,'K',0,19);
-lw(T1,16,'L',T2,2,'I',0x169c94,19,'16L GPIO16','2I LRC'); lw2(T1,16,'L',0,19);
+lw(T1,16,'J',T2,2,'G',0xd83a2e,19,'16J GPIO7','2G DIN'); lw2(T1,16,'J',0,19);
+lw(T1,16,'K',T2,2,'H',0xd83a2e,19,'16K GPIO15','2H BCLK'); lw2(T1,16,'K',0,19);
+lw(T1,16,'L',T2,2,'I',0xd83a2e,19,'16L GPIO16','2I LRC'); lw2(T1,16,'L',0,19);
 lw(T2,17,'A',T1,2,'C',0xd83a2e,19,'T2 17A','T1 2C (5V)'); lw2(T2,17,'A',0,19);
 lw(T2,18,'A',T1,1,'C',0x2a2a2a,19,'T2 18A','T1 1C (GND)'); lw2(T2,18,'A',0,19);
 // Bước 20: loa
@@ -321,49 +334,54 @@ const spkM=speaker(); spkM.position.set(130,3,30); spkM.rotation.y=Math.PI/2; co
  mkw(mpin(spk,'+'),pp,0xd83a2e,'loa đỏ','cọc +'); mkw(mpin(spk,'-'),pm,0x2a2a2a,'loa đen','cọc −');}
 // Bước 21: TOF050C
 const tofM=tof050c(); tofM.position.set(70,1,-62); tofM.rotation.y=Math.PI/2; const tof=add(tofM,{id:'tof',step:21,off:true,label:'TOF050C (VL6180X)<small>hàn header 6 chân, INT và SHUT để trống</small>',lpos:V(0,8,0)});
-twire(mpin(tof,'SDA'),T1,16,'M',0xe9bd12,21,'SDA','16M · GPIO17'); twire(mpin(tof,'SCL'),T1,16,'P',0x2fa84f,21,'SCL','16P · GPIO3');
-twire(mpin(tof,'VIN'),T1,15,'B',0xf08a24,21,'VIN','15B · 3V3'); twire(mpin(tof,'GND'),T1,18,'L',0x2a2a2a,21,'GND','18L');
+twire(mpin(tof,'SDA'),T1,16,'M',0xd83a2e,21,'SDA','16M · GPIO17'); twire(mpin(tof,'SCL'),T1,16,'P',0xd83a2e,21,'SCL','16P · GPIO3');
+twire(mpin(tof,'VIN'),T1,15,'B',0xd83a2e,21,'VIN','15B · 3V3'); twire(mpin(tof,'GND'),T1,18,'L',0x2a2a2a,21,'GND','18L');
 // Bước 22: nút chạm
 const tchM=ttp223(); tchM.position.set(-52,1,-28); tchM.rotation.y=-Math.PI/2; const tch=add(tchM,{id:'tch',step:22,off:true,label:'Nút chạm TTP223',lpos:V(0,8,0)});
-twire(mpin(tch,'I/O'),T1,4,'U',0xeeeeee,22,'I/O','4U · GPIO21'); twire(mpin(tch,'GND'),T1,1,'T',0x2a2a2a,22,'GND','1T');
-twire(mpin(tch,'VCC'),T1,15,'A',0xf08a24,22,'VCC','15A · 3V3',{lift:16});
+twire(mpin(tch,'I/O'),T1,4,'U',0xd83a2e,22,'I/O','4U · GPIO21'); twire(mpin(tch,'GND'),T1,1,'T',0x2a2a2a,22,'GND','1T');
+twire(mpin(tch,'VCC'),T1,15,'A',0xd83a2e,22,'VCC','15A · 3V3',{lift:16});
 // Bước 23: cầu chia đo pin (tấm 2)
 const res=(c,r0,r1,step)=>{const a=hl(c,r0,2.2),b=hl(c,r1,2.2);const g=new THREE.Group();const R0=resistor();R0.rotation.x=Math.PI/2;R0.position.copy(a.clone().lerp(b,.5));R0.scale.set(1,.95,1);g.add(R0);
   for(const p of [a,b]){g.add(at(cyl(.3,2.4,metal(0xcccccc),6),p.x,1.1,p.z));}return add(g,{parent:T2,step});};
 const r1=res(6,'N','R',23); r1.chips.push(chip(T2,'trở 1 · 6N–6R',hl(6,'P',6))); const r2=res(7,'R','V',23); r2.chips.push(chip(T2,'trở 2 · 7R–7V',hl(7,'T',6)));
 blob(T2,6,'N',23);blob(T2,6,'R',23);blob(T2,7,'R',23);blob(T2,7,'V',23);
 bridge(T2,'N',5,6,23,'5N–6N'); bridge(T2,'R',6,8,23,'6R–8R'); bridge(T2,'V',7,8,23,'7V–8V'); uwire(T2,[[8,'V'],[8,'V+.45'],[18,'V+.45'],[18,'V']],0x2a2a2a,23,'8V','18V');
-lw(T2,8,'R',T1,16,'T',0xe04d8f,23,'T2 8R','16T · GPIO11'); lw2(T2,8,'R',0,23);
-// Bước 24–25: nguồn
-const hold=holder(); hold.position.set(10,12,95); hold.rotation.y=Math.PI/2; add(hold,{id:'hold',step:24,off:true,label:'Đế 2 pin 18650<small>đo 2 dây: 3,7–4,2 V mới đúng (song song)</small>',lpos:V(0,14,0)});
-const v7M=v713(); v7M.position.set(60,1,72); const v7=add(v7M,{id:'v713',step:24,off:true,label:'Mạch sạc V713<small>cắm sạc USB-C, đo chấm 5V ≈ 5 V</small>',lpos:V(0,9,0)});
-const meter=vom(); meter.position.set(-55,8,80); meter.rotation.y=.3; add(meter,{id:'vom',step:24,until:24,off:true,label:'VOM thang 20V DC',lpos:V(0,12,-26)});
-const sw=slideSwitch(); sw.position.set(100,5,70); add(sw,{id:'sw',step:25,off:true,label:'Công tắc trượt',lpos:V(0,7,0)});
-{scene.updateMatrixWorld(true);const hp=V(-12,8,95+38.5*0), hm=V(-12,4,95);
- const fw=(a,b,col,la,lb,step,lift=10)=>{const a1=a.clone().add(V(0,4,0)),b1=b.clone().add(V(0,4,0));const mid=a1.clone().lerp(b1,.5);mid.y=Math.max(a1.y,b1.y)+lift;const cv=new THREE.CatmullRomCurve3([a,a1,mid,b1,b],false,'centripetal');const g=new THREE.Group();g.add(new THREE.Mesh(new THREE.TubeGeometry(cv,70,.75,8,false),M(col)));const it=add(g,{step,off:true});if(la)it.chips.push(chip(scene,la,a1.clone().add(V(0,2,0))));if(lb)it.chips.push(chip(scene,lb,b1.clone().add(V(0,2,0)),'g'));return it;};
- fw(V(-30,12,95),mpin(v7,'B+'),0xd83a2e,'đế pin +','V713 B+',25); fw(V(-30,8,95),mpin(v7,'B-'),0x2a2a2a,'đế pin −','V713 B−',25);
- fw(mpin(v7,'5V+'),V(100,8,70),0xd83a2e,'V713 5V+','công tắc chân giữa',25);
- twire(V(102.5,8,70),T2,17,'X',0xd83a2e,25,'công tắc chân bên','17X (5V)'); twire(mpin(v7,'5V-'),T2,18,'X',0x2a2a2a,25,'V713 5V−','18X (GND)');
- twire(mpin(v7,'B+').add(V(0,0,0)),T2,5,'N',0xe04d8f,25,'V713 B+','5N (đo pin)',{lift:14});}
-// Bước 26: đèn Edison
-const ed1=edison(); ed1.rotation.z=Math.PI/2; ed1.position.set(135,6,-10); add(ed1,{id:'ed1',step:26,off:true,label:'Đèn Edison 1',lpos:V(0,10,0)});
-const ed2=edison(); ed2.rotation.z=Math.PI/2; ed2.position.set(135,6,-30); add(ed2,{id:'ed2',step:26,off:true,label:'Đèn Edison 2',lpos:V(0,10,0)});
-twire(V(118,6,-10),T2,17,'U',0xd83a2e,26,'+ đèn 1','17U (5V)'); twire(V(118,6,-30),T2,18,'U',0x2a2a2a,26,'− đèn 2','18U (GND)');
-{const a=V(152,6,-10),b=V(152,6,-30);const cv=new THREE.CatmullRomCurve3([a,V(158,8,-15),V(158,8,-25),b]);const g=new THREE.Group();g.add(new THREE.Mesh(new THREE.TubeGeometry(cv,40,.6,8,false),M(0xeeeeee)));const it=add(g,{step:26,off:true});it.chips.push(chip(scene,'− đèn 1 nối + đèn 2',V(160,10,-20)));}
-// Bước 27: 5 servo
+lw(T2,8,'R',T1,16,'T',0xd83a2e,23,'T2 8R','16T · GPIO11'); lw2(T2,8,'R',0,23);
+// Bước 24–27: nguồn
+const hold=holder(); hold.position.set(10,12,95); hold.rotation.y=Math.PI/2; add(hold,{id:'hold',step:24,off:true,label:'Đế 2 pin 18650 SONG SONG<small>2 lò xo cùng 1 đầu · 2 pin cùng chiều: núm + về tấm phẳng</small>',lpos:V(0,16,0)});
+const v7M=v713(); v7M.position.set(62,1,80); v7M.rotation.y=Math.PI; const v7=add(v7M,{id:'v713',step:24,off:true,label:'Mạch sạc V713<small>chấm + − mép trên = pin · chấm 5V + − cạnh bên = ngõ ra</small>',lpos:V(0,10,0)});
+const meter=vom(); meter.position.set(-60,8,62); meter.rotation.y=.3; add(meter,{id:'vom',step:24,until:24,off:true,label:'VOM thang 20V DC<small>đỏ chấm +, đen chấm −</small>',lpos:V(0,12,-26)});
+const sw=slideSwitch(); sw.position.set(104,6.6,70); sw.rotation.y=Math.PI; add(sw,{id:'sw',step:26,off:true,label:'Công tắc trượt 3 chân<small>dùng chân giữa + 1 chân bên</small>',lpos:V(0,8,0)});
+{scene.updateMatrixWorld(true);
+ const fw=(a,b,col,la,lb,step,lift=10)=>{const a1=a.clone().add(V(0,4,0)),b1=b.clone().add(V(0,4,0));const mid=a1.clone().lerp(b1,.5);mid.y=Math.max(a1.y,b1.y)+lift;const cv=new THREE.CatmullRomCurve3([a,a1,mid,b1,b],false,'centripetal');const g=new THREE.Group();g.add(new THREE.Mesh(new THREE.TubeGeometry(cv,70,.75,8,false),M(col)));
+   for(const p of [b]){const j=new THREE.Mesh(new THREE.SphereGeometry(1.2,12,8),metal(0xdfe3e6));j.position.copy(p);j.scale.y=.6;g.add(j);}
+   const it=add(g,{step,off:true});if(la)it.chips.push(chip(scene,la,a1.clone().add(V(0,2,0))));if(lb)it.chips.push(chip(scene,lb,b1.clone().add(V(0,2,0)),'g'));return it;};
+ const hp=hold.localToWorld(hold.userData.plus.clone()), hm=hold.localToWorld(hold.userData.minus.clone());
+ const swMid=sw.localToWorld(V(0,-5.4,-1)), swSide=sw.localToWorld(V(-2.54,-5.4,-1));
+ fw(hp,mpin(v7,'B+'),0xd83a2e,'dây ĐỎ đế pin (+)','chấm B+ (+)',25,8); fw(hm,mpin(v7,'B-'),0x2a2a2a,'dây ĐEN đế pin (−)','chấm B− (−)',25,14);
+ fw(mpin(v7,'5V+'),swMid,0xd83a2e,'V713 5V +','công tắc · chân GIỮA',26,8);
+ twire(swSide,T2,17,'X',0xd83a2e,26,'công tắc · chân BÊN','17X (5V)',{na:V(0,-2,0)});
+ twire(mpin(v7,'5V-'),T2,18,'X',0x2a2a2a,27,'V713 5V −','18X (GND)');
+ twire(mpin(v7,'B+'),T2,5,'N',0xd83a2e,27,'V713 B+ (dây thứ 2)','5N (đo pin)',{lift:14});}
+// Bước 28: đèn Edison
+const ed1=edison(); ed1.rotation.z=Math.PI/2; ed1.position.set(135,6,-10); add(ed1,{id:'ed1',step:28,off:true,label:'Đèn Edison 1',lpos:V(0,10,0)});
+const ed2=edison(); ed2.rotation.z=Math.PI/2; ed2.position.set(135,6,-30); add(ed2,{id:'ed2',step:28,off:true,label:'Đèn Edison 2',lpos:V(0,10,0)});
+twire(V(118,6,-10),T2,17,'U',0xd83a2e,28,'+ đèn 1','17U (5V)'); twire(V(118,6,-30),T2,18,'U',0x2a2a2a,28,'− đèn 2','18U (GND)');
+{const a=V(152,6,-10),b=V(152,6,-30);const cv=new THREE.CatmullRomCurve3([a,V(158,8,-15),V(158,8,-25),b]);const g=new THREE.Group();g.add(new THREE.Mesh(new THREE.TubeGeometry(cv,40,.6,8,false),M(0xd83a2e)));const it=add(g,{step:28,off:true});it.chips.push(chip(scene,'− đèn 1 nối + đèn 2',V(160,10,-20)));}
+// Bước 29: 5 servo
 SRV.forEach(([r,g,lab],k)=>{const s=servo(k<2?0x1d1d20:0x2a5bd7,k<2?'SERVO 360°':'SERVO 180°');s.rotation.set(0,Math.PI/2,0);s.position.set(-95,12,40-k*22);
-  const it=add(s,{id:'s'+r,step:27,off:true,label:'Servo '+lab+' · GPIO'+g,lpos:V(0,18,0)});
+  const it=add(s,{id:'s'+r,step:29,off:true,label:'Servo '+lab+' · GPIO'+g,lpos:V(0,18,0)});
   scene.updateMatrixWorld(true);const c0=s.localToWorld(s.userData.cable.clone());
   const plug=hw(T1,2,r,8);const cv=new THREE.CatmullRomCurve3([c0,c0.clone().add(V(-0,0,-6)),V(-50,10,plug.z),plug.clone().add(V(-8,6,0)),plug.clone().add(V(0,4,0))]);
   const g2=new THREE.Group();for(const [dx,col] of [[-.9,0x8a5a2b],[0,0xd83a2e],[.9,0xf08a24]]){const cv2=new THREE.CatmullRomCurve3(cv.points.map(p=>p.clone().add(V(dx,0,0))));g2.add(new THREE.Mesh(new THREE.TubeGeometry(cv2,60,.45,6,false),M(col)));}
-  const pl=at(box(7.6,14,2.6,M(0x111111)),plug.x,8,plug.z);g2.add(pl);const it2=add(g2,{step:27,off:true});});
+  const pl=at(box(7.6,14,2.6,M(0x111111)),plug.x,8,plug.z);g2.add(pl);const it2=add(g2,{step:29,off:true});});
 {const d=document.createElement('div');d.className='lbl';d.innerHTML='Cắm servo: dây NÂU ra cột 1 (mép ngoài)';const l=new CSS2DObject(d);l.position.copy(hw(T1,2,'L',18));scene.add(l);byId.sG.chips.push(l);}
 
 /* ================= các bước ================= */
 const S=[
- {g:'Tổng quan',t:'Toàn bộ mạch',A:{focus:['T1','T2','scr','mic','tof','tch','v713','hold']},B:{focus:['T1','T2']},h:`28 bước, mỗi bước 2 hình. <b>A</b>: vị trí. <b>B</b>: cận cảnh hoặc mặt dưới tấm.<ul><li>Gọi lỗ theo <b>cột-hàng</b>: <b>5E</b> = cột 5 hàng E.</li><li>Đặt tấm như ảnh anh chụp: <b>hàng A phía mình, X phía xa, cột 1 bên trái</b>.</li><li>Hình "mặt dưới" = lật tấm sang trái/phải như khi cầm hàn: cột 1 nằm bên <b>phải</b>.</li><li>Màu dây chỉ để dễ nhìn. Dây thật đỏ/đen: dán băng keo ghi tên ở 2 đầu.</li></ul>`},
+ {g:'Tổng quan',t:'Toàn bộ mạch',A:{focus:['T1','T2','scr','mic','tof','tch','v713','hold']},B:{focus:['T1','T2']},h:`30 bước, mỗi bước 2 hình. <b>A</b>: vị trí. <b>B</b>: cận cảnh hoặc mặt dưới tấm.<ul><li>Gọi lỗ theo <b>cột-hàng</b>: <b>5E</b> = cột 5 hàng E.</li><li>Đặt tấm như ảnh anh chụp: <b>hàng A phía mình, X phía xa, cột 1 bên trái</b>.</li><li>Hình "mặt dưới" = lật tấm sang trái/phải như khi cầm hàn: cột 1 nằm bên <b>phải</b>.</li><li>Dây vẽ đúng như đồ anh có: <b>đỏ</b> cho 5V, 3V3 và tín hiệu, <b>đen</b> cho GND. Thanh nguồn mặt dưới là dây đồng tuốt vỏ.</li><li>Tấm PCB in <b>MẶT TRÊN</b> / <b>MẶT DƯỚI</b>; mặt trên là mặt có chữ <b>DY-5cmx7cm</b> ở mép trái.</li><li>Nút <b>Lật tấm</b>, <b>Nhìn từ trên</b>, <b>Tự xoay</b> ở cột bên để xem dễ hơn.</li></ul>`},
  {g:'Phần 1 · Board',t:'1 · Tháo camera',A:{focus:['espB0','cam']},B:{focus:['espB0']},h:`<ul><li><b>Làm:</b> lật nhẹ chốt đen của khe cáp camera lên, rút cáp dẹt ra. Cất camera.</li><li><b>Vì sao:</b> chân 4–18 của camera giờ dùng cho mic, ampli, màn.</li></ul>`},
- {g:'Phần 1 · Board',t:'2 · Hàn 2 thanh header vào board',A:{focus:['espB1']},B:{focus:['espB1'],dir:[0.9,0.3,0.7]},h:`<ul><li><b>Cần:</b> 2 thanh header đực 20 chân (đen, dài).</li><li><b>Làm:</b> cắm header từ <b>mặt dưới</b> board (phần nhựa đen nằm dưới), chân dài chĩa xuống. Hàn ở mặt trên board.</li><li><b>Mẹo:</b> cắm sẵn 2 thanh vào tấm PCB rồi úp board lên, hàn 2 chân 2 đầu trước để thẳng.</li></ul>`},
+ {g:'Phần 1 · Board',t:'2 · Hàn 2 thanh header vào board',A:{focus:['espB1']},B:{focus:['espB1'],dir:[0.9,0.3,0.7]},h:`<ul><li><b>Header đực</b> = thanh nhựa đen có kim nhọn lòi ra 2 đầu. Đồ anh chỉ có loại này, đúng loại cần dùng.</li><li><b>Cần:</b> 2 thanh header đực 20 chân (đen, dài).</li><li><b>Làm:</b> cắm header từ <b>mặt dưới</b> board (phần nhựa đen nằm dưới), chân dài chĩa xuống. Hàn ở mặt trên board.</li><li><b>Mẹo:</b> cắm sẵn 2 thanh vào tấm PCB rồi úp board lên, hàn 2 chân 2 đầu trước để thẳng.</li></ul>`},
  {g:'Phần 2 · Tấm 1',t:'3 · Cắm board vào tấm 1',A:{focus:['T1']},B:{focus:['esp'],zoom:.9},h:`<ul><li><b>Làm:</b> ăng-ten về <b>hàng A</b>, 2 cổng USB về <b>hàng X</b>. Hàng chân TX…GND vào <b>cột 5</b>, hàng 3V3…5V vào <b>cột 15</b>, từ hàng <b>E</b> tới <b>X</b>.</li><li><b>Kiểm tra:</b> chân 3V3 ở lỗ 15E, chân 5V ở 15X, chân TX ở 5E, GND ở 5X. Cột 4 và cột 16 còn trống, nằm ngay ngoài mép board.</li></ul>`},
  {g:'Phần 2 · Tấm 1',t:'4 · Hàn 40 chân board (mặt dưới)',A:{flip:'T1',focus:['T1']},B:{flip:'T1',focus:['T1'],zoom:.55,center:[5,'P']},h:`<ul><li><b>Làm:</b> lật tấm, hàn 40 chân. Mỗi mối thiếc bóng, hình nón, không dính sang lỗ bên.</li><li><b>Nhớ:</b> lật tấm thì cột 1 nằm bên phải, cột 18 bên trái.</li></ul>`},
  {g:'Phần 2 · Tấm 1',t:'5 · Thanh GND (cột 1) và 5V (cột 2)',A:{flip:'T1',focus:['T1']},B:{flip:'T1',focus:['T1'],zoom:.5,center:[1.5,'C']},h:`<ul><li><b>Cần:</b> 1 dây đen, 1 dây đỏ dài ~65 mm, tuốt hết vỏ.</li><li><b>Làm:</b> đặt dây đen dọc cột 1 từ A tới X, hàn vào từng lỗ. Dây đỏ dọc cột 2 tương tự.</li><li><b>Kiểm tra (VOM thông mạch):</b> 1A–1X kêu, 2A–2X kêu, cột 1 với cột 2 <b>không</b> kêu.</li></ul>`},
@@ -371,7 +389,7 @@ const S=[
  {g:'Phần 2 · Tấm 1',t:'7 · Thanh 3V3 (15A → 15D)',A:{flip:'T1',focus:['T1']},B:{flip:'T1',focus:['T1'],zoom:.45,center:[15,'C']},h:`<ul><li><b>Làm:</b> đoạn dây tuốt vỏ ~12 mm hàn dọc 15A–15D, đầu trên chạm mối hàn chân 3V3 ở 15E.</li><li><b>Kiểm tra:</b> 15A với chân 3V3 kêu; 15A với cột 18 <b>không</b> kêu.</li></ul>`},
  {g:'Phần 2 · Tấm 1',t:'8 · Dây 5V và GND của board',A:{flip:'T1',focus:['T1']},B:{flip:'T1',focus:['T1'],zoom:.55,center:[9,'X']},h:`<ul><li><b>Làm:</b> dây đỏ có vỏ từ <b>15X</b> (chân 5V) sang <b>2X</b>. Dây đen có vỏ từ <b>5X</b> (chân GND) sang <b>1X</b>.</li><li><b>Kiểm tra:</b> 5V board – cột 2 kêu; GND board – cột 1 kêu; cột 1 – cột 2 <b>không</b> kêu (nếu kêu là chập, tìm chỗ dính thiếc).</li></ul>`},
  {g:'Phần 2 · Tấm 1',t:'9 · Thử lần 1: cắm USB',A:{focus:['T1','usb']},B:{focus:['esp'],zoom:.8},h:`<ul><li><b>Làm:</b> cắm cáp vào cổng COM, nối máy tính hoặc sạc.</li><li><b>Đạt:</b> đèn ON xanh sáng. Đo VOM giữa cột 2 và cột 1 ra khoảng 5V, giữa 15A và cột 18 ra 3,3V.</li><li>Không sáng: rút ngay, kiểm tra chập 5V–GND.</li></ul>`},
- {g:'Phần 2 · Tấm 1',t:'10 · 5 header 3 chân cho servo',A:{focus:['T1']},B:{focus:['hG','hH','hI','hJ','hK'],zoom:1.4},h:`<ul><li><b>Cần:</b> 5 đoạn header đực 3 chân (bẻ từ thanh dài).</li><li><b>Làm:</b> cắm ở <b>cột 1–2–3</b>, hàng <b>G, H, I, J, K</b>, nhựa đen ở mặt trên. Hàn mặt dưới: chân cột 1 dính luôn thanh GND, cột 2 dính thanh 5V.</li></ul>`},
+ {g:'Phần 2 · Tấm 1',t:'10 · 5 header 3 chân cho servo',A:{focus:['T1']},B:{focus:['hG','hH','hI','hJ','hK'],zoom:1.4},h:`<ul><li><b>Cần:</b> 5 đoạn header đực 3 chân. Bẻ từ thanh dài còn thừa: đếm 3 kim, dùng kìm hoặc móng tay bẻ gập ở khe nhựa giữa kim thứ 3 và 4.</li><li><b>Làm:</b> cắm ở <b>cột 1–2–3</b>, hàng <b>G, H, I, J, K</b>, nhựa đen ở mặt trên. Hàn mặt dưới: chân cột 1 dính luôn thanh GND, cột 2 dính thanh 5V.</li></ul>`},
  {g:'Phần 2 · Tấm 1',t:'11 · Cầu thiếc servo + dây servo cổ (mặt dưới)',A:{flip:'T1',focus:['T1']},B:{flip:'T1',focus:['T1'],zoom:.6,center:[5,'I']},h:`<ul><li><b>Làm:</b> kéo thiếc nối <b>3G–4G–5G</b> (GPIO1), <b>3H–5H</b> (GPIO2), <b>3I–5I</b> (GPIO42), <b>3J–5J</b> (GPIO41).</li><li><b>Hàng K không cầu</b> (5K là GPIO40, bỏ trống). Servo cổ dùng dây có vỏ từ <b>16U</b> (GPIO12) sang <b>3K</b>, đi dưới board.</li><li><b>Kiểm tra:</b> 3G–3H <b>không</b> thông nhau (mỗi hàng riêng).</li></ul>`},
  {g:'Phần 2 · Tấm 1',t:'12 · Cầu thiếc lỗ hàn dây (mặt dưới)',A:{flip:'T1',focus:['T1']},B:{flip:'T1',focus:['T1'],zoom:.6,center:[15.5,'N']},h:`<ul><li><b>Làm:</b> cầu thiếc <b>15→16</b> ở các hàng <b>G H I J K L M N O P R S T U V W</b> (bỏ hàng Q). Cầu <b>4U–5U</b> cho nút chạm.</li><li>Cột 17 để trống để thiếc cột 16 không dính sang cột 18.</li><li><b>Kiểm tra:</b> 16G–16H không thông; 16G với chân 4 của board thông.</li></ul>`},
  {g:'Phần 2 · Tấm 1',t:'13 · Tụ 470 µF (không bắt buộc)',A:{focus:['T1']},B:{focus:['capT1'],zoom:1.6},h:`<ul><li><b>Làm:</b> chân dài (+) vào <b>2B</b> (5V), chân ngắn (vạch trắng −) vào <b>1B</b> (GND). Không có tụ thì bỏ qua.</li></ul>`},
@@ -385,11 +403,13 @@ const S=[
  {g:'Phần 3 · Module',t:'21 · Cảm biến TOF050C (4 dây)',A:{focus:['T1','tof']},B:{focus:['tof'],zoom:1.3},h:`<ul><li><b>TOF → tấm 1:</b> SDA→<b>16M</b>, SCL→<b>16P</b>, VIN→<b>15B</b>, GND→<b>18L</b>. INT, SHUT để trống.</li><li>Thứ tự chân theo chữ in trên mạch.</li></ul>`},
  {g:'Phần 3 · Module',t:'22 · Nút chạm (3 dây) · đổi cấu hình',A:{focus:['T1','tch']},B:{focus:['tch'],zoom:1.4},h:`<ul><li><b>Nút chạm → tấm 1:</b> I/O→<b>4U</b>, VCC→<b>15A</b>, GND→<b>1T</b>.</li><li><b>Trang cấu hình:</b> siêu âm TRIG/ECHO và WS2812 → "không lắp", chân chạm → <b>21</b>, Chỉ lưu, đo áp → <b>11</b>, LƯU &amp; KHỞI ĐỘNG LẠI.</li></ul>`},
  {g:'Phần 4 · Tấm 2',t:'23 · Cầu chia đo pin (2 trở 100k)',A:{focus:['T2']},B:{flip:'T2',focus:['T2'],zoom:.6,center:[7,'R']},h:`<ul><li><b>Làm:</b> trở 1 nằm <b>6N–6R</b>, trở 2 nằm <b>7R–7V</b>. Mặt dưới: cầu <b>5N–6N</b>, <b>6R–7R–8R</b>, <b>7V–8V</b>; dây <b>8V→18V</b>.</li><li>Dây <b>8R</b> (tấm 2) → <b>16T</b> (tấm 1, GPIO11).</li></ul>`},
- {g:'Phần 5 · Nguồn',t:'24 · Đo đế pin và V713',A:{focus:['hold','v713','vom']},B:{focus:['v713'],zoom:1.3,dir:[0.1,1.6,0.6]},h:`<ul><li><b>Đế pin:</b> lắp 2 pin, đo 2 dây: <b>3,7–4,2 V</b> là song song, dùng được. 7–8 V là nối tiếp, <b>không hàn vào V713</b>.</li><li><b>V713:</b> cắm sạc USB-C, đo 2 chấm 5V cạnh trái ra ~5 V.</li></ul>`},
- {g:'Phần 5 · Nguồn',t:'25 · Hàn nguồn: pin → V713 → công tắc → tấm 2',A:{focus:['T2','hold','v713','sw']},B:{focus:['v713','sw'],zoom:1},h:`<ul><li>Đế pin đỏ → <b>B+</b>, đen → <b>B−</b> của V713.</li><li>V713 <b>5V+</b> → chân giữa công tắc; chân bên công tắc → tấm 2 <b>17X</b>. V713 <b>5V−</b> → tấm 2 <b>18X</b>.</li><li>Thêm 1 dây từ chấm <b>B+</b> V713 → tấm 2 <b>5N</b> (đo pin).</li><li>Rút USB trước khi bật công tắc.</li></ul>`},
- {g:'Phần 5 · Nguồn',t:'26 · 2 đèn Edison',A:{focus:['T2','ed1','ed2']},B:{focus:['ed1','ed2'],zoom:1.1},h:`<ul><li>+ đèn 1 → tấm 2 <b>17U</b>; − đèn 1 nối + đèn 2; − đèn 2 → tấm 2 <b>18U</b>.</li></ul>`},
- {g:'Phần 6 · Servo',t:'27 · Cắm 5 servo',A:{focus:['T1','sG','sK']},B:{focus:['hG','hK'],zoom:1.8},h:`<ul><li>Cắm đầu cáp servo vào header cột 1–2–3: <b>dây nâu ra cột 1</b> (mép ngoài), cam vào cột 3.</li><li>G bánh trái (360°) · H bánh phải (360°) · I tay trái · J tay phải · K cổ.</li><li>Bật nguồn cho servo về giữa rồi mới bắt vít cần servo.</li></ul>`},
- {g:'Hoàn thiện',t:'28 · Hoàn chỉnh',A:{focus:['T1','T2','scr','mic','tof','tch','v713','hold','sG','sK','spk']},B:{focus:['T1','T2']},h:`<ul><li>Gom dây bằng dây rút, kiểm tra không có lõi đồng hở chạm nhau.</li><li>Bật công tắc: màn sáng, robot chào. Lắp vào vỏ Droid-E3D theo sách.</li></ul>`},
+ {g:'Phần 5 · Nguồn',t:'24 · Lắp pin, đo đế pin và V713',A:{focus:['hold','v713','vom']},B:{focus:['hold'],zoom:1.1,dir:[0.15,1.5,0.5]},h:`<ul><li><b>Đế của anh là song song:</b> 2 lò xo cùng nằm 1 đầu. Lắp 2 pin <b>cùng chiều</b>: đầu − (phẳng) ép vào lò xo, đầu + (núm lồi) về phía tấm kim loại phẳng.</li><li><b>Đo đế:</b> VOM thang 20V DC, que đỏ dây đỏ, que đen dây đen. Ra <b>3,7–4,2 V</b> là đúng.</li><li><b>Đo V713:</b> chưa nối pin, cắm sạc USB-C, đo 2 chấm <b>5V + −</b> ra khoảng 5 V. Xong rút sạc, <b>tháo pin ra khỏi đế</b> trước khi hàn.</li></ul>`},
+ {g:'Phần 5 · Nguồn',t:'25 · Hàn dây đế pin vào V713',A:{focus:['hold','v713']},B:{focus:['v713'],zoom:1.5,dir:[0.1,1.6,0.6]},h:`<ul><li><b>Cần:</b> 2 dây sẵn của đế pin, cắt vừa đủ tới V713, tuốt 3 mm, tráng thiếc.</li><li><b>Làm:</b> dây <b>đỏ</b> → chấm <b>B+</b> (dấu +, mép có 2 chấm to), dây <b>đen</b> → chấm <b>B−</b>.</li><li><b>Kiểm tra:</b> lắp pin vào, đo 2 chấm 5V của V713 ra ~5 V. Đúng thì tháo pin ra, làm tiếp.</li></ul><div class="warn">Ngược cực là cháy V713. Đỏ vào +, đen vào −.</div>`},
+ {g:'Phần 5 · Nguồn',t:'26 · Công tắc trượt',A:{focus:['v713','sw','T2']},B:{focus:['sw','v713'],zoom:1.4},h:`<ul><li><b>Cần:</b> công tắc trượt 3 chân của kit, 2 dây đỏ.</li><li><b>Làm:</b> chấm <b>5V +</b> của V713 → <b>chân giữa</b> công tắc. <b>1 chân bên</b> → tấm 2 lỗ <b>17X</b> (thanh 5V). Chân bên còn lại để trống.</li><li><b>Kiểm tra (VOM thông mạch):</b> gạt về phía chân đã nối thì chân giữa – 17X kêu, gạt ngược lại thì không kêu. Phía kêu là <b>BẬT</b>.</li><li>Công tắc bắt vào lỗ nắp sau vỏ, nhỏ keo nến.</li></ul>`},
+ {g:'Phần 5 · Nguồn',t:'27 · GND nguồn và dây đo pin vào tấm 2',A:{focus:['T2','v713','sw']},B:{flip:'T2',focus:['T2'],zoom:.85,center:[11,'R']},h:`<ul><li>Chấm <b>5V −</b> của V713 → tấm 2 lỗ <b>18X</b> (thanh GND), dây đen.</li><li>Thêm 1 dây đỏ từ chấm <b>B+</b> của V713 → tấm 2 lỗ <b>5N</b> (đầu cầu chia đo pin).</li><li><b>Thử:</b> rút USB, lắp pin, gạt công tắc BẬT: đèn ON của board sáng, đo tấm 1 cột 2 – cột 1 ra ~5 V. Gạt TẮT: tắt hết.</li><li>Sạc: cắm USB-C vào V713 (khoét lỗ ở nắp sau), sạc được cả khi đang tắt.</li></ul><div class="warn">Không cắm USB vào board khi công tắc đang BẬT.</div>`},
+ {g:'Phần 5 · Nguồn',t:'28 · 2 đèn Edison',A:{focus:['T2','ed1','ed2']},B:{focus:['ed1','ed2'],zoom:1.1},h:`<ul><li>+ đèn 1 → tấm 2 <b>17U</b> (5V); − đèn 1 nối + đèn 2; − đèn 2 → tấm 2 <b>18U</b> (GND).</li></ul>`},
+ {g:'Phần 6 · Servo',t:'29 · Cắm 5 servo',A:{focus:['T1','sG','sK']},B:{focus:['hG','hK'],zoom:1.8},h:`<ul><li>Cắm đầu cáp servo vào header cột 1–2–3: <b>dây nâu ra cột 1</b> (mép ngoài), dây cam vào cột 3.</li><li>G bánh trái (360°) · H bánh phải (360°) · I tay trái · J tay phải · K cổ.</li><li>Bật nguồn cho servo về giữa rồi mới bắt vít cần servo.</li></ul>`},
+ {g:'Hoàn thiện',t:'30 · Hoàn chỉnh',A:{focus:['T1','T2','scr','mic','tof','tch','v713','hold','sG','sK','spk']},B:{focus:['T1','T2']},h:`<ul><li>Gom dây bằng dây rút, kiểm tra không có lõi đồng hở chạm nhau.</li><li>Bật công tắc: màn sáng, robot chào. Lắp vào vỏ Droid-E3D theo sách.</li></ul>`},
 ];
 
 /* ================= hiển thị ================= */
@@ -400,7 +420,10 @@ const isFinal=i=>i===0||i===S.length-1;
 const hiMat=new WeakMap();
 function setHi(obj,on){obj.traverse(m=>{if(!m.isMesh)return;if(!m.userData.m0)m.userData.m0=m.material;if(on){if(!m.userData.mh){const c=m.userData.m0.clone();if(c.emissive){c.emissive=new THREE.Color(0xff9a3c);c.emissiveIntensity=.09;}m.userData.mh=c;}m.material=m.userData.mh;}else m.material=m.userData.m0;});}
 let camFrom=null,camTo=null,tgtFrom=null,tgtTo=null,animT=1;
-function go(i,v){cur=i;if(v)vw=v;const st=S[i];const V0=vw==='A'?st.A:st.B;const flip=V0.flip||null;
+let manualFlip=false;
+function go(i,v,keep){if(!keep)manualFlip=false;cur=i;if(v)vw=v;const st=S[i];const V0=vw==='A'?st.A:st.B;
+  const fb=(V0.focus.includes('T2')&&!V0.focus.includes('T1'))?'T2':'T1';
+  const flip=V0.flip?(manualFlip?null:V0.flip):(manualFlip?fb:null);
   document.getElementById('sGrp').textContent=st.g;document.getElementById('sTitle').textContent=st.t;document.getElementById('sText').innerHTML=st.h;
   [...btns.children].forEach((b,k)=>b.classList.toggle('on',k===i));document.getElementById('vA').classList.toggle('on',vw==='A');document.getElementById('vB').classList.toggle('on',vw==='B');
   document.getElementById('prev').disabled=i===0;document.getElementById('next').disabled=i===S.length-1;
@@ -413,6 +436,8 @@ function go(i,v){cur=i;if(v)vw=v;const st=S[i];const V0=vw==='A'?st.A:st.B;const
     if(it.obj!==T1&&it.obj!==T2) setHi(it.obj,false);
     for(const c of it.chips) c.visible=vis&&isNew;
   }
+  for(const B of [T1,T2]){const on=B.visible&&!isFinal(i);B.userData.faceTop.visible=on&&B.rotation.z===0;B.userData.faceBot.visible=on&&B.rotation.z!==0;}
+  document.getElementById('tFlip').classList.toggle('on',!!flip);
   scene.updateMatrixWorld(true);
   const box3=new THREE.Box3();
   if(V0.center){ const B=flip==='T2'?T2:flip==='T1'?T1:(V0.focus.includes('T2')&&!V0.focus.includes('T1')?T2:T1);
@@ -430,6 +455,11 @@ function go(i,v){cur=i;if(v)vw=v;const st=S[i];const V0=vw==='A'?st.A:st.B;const
 }
 document.getElementById('prev').onclick=()=>go(Math.max(0,cur-1));
 document.getElementById('next').onclick=()=>go(Math.min(S.length-1,cur+1));
+document.getElementById('tFlip').onclick=()=>{manualFlip=!manualFlip;go(cur,null,true);};
+document.getElementById('tTilt').onclick=()=>go(cur,null,true);
+document.getElementById('tReset').onclick=()=>{ctl.autoRotate=false;document.getElementById('tSpin').classList.remove('on');go(cur);};
+document.getElementById('tTop').onclick=()=>{const d=cam.position.distanceTo(ctl.target);camFrom=cam.position.clone();tgtFrom=ctl.target.clone();tgtTo=ctl.target.clone();camTo=ctl.target.clone().add(V(0,d,.01));animT=0;};
+document.getElementById('tSpin').onclick=e=>{ctl.autoRotate=!ctl.autoRotate;ctl.autoRotateSpeed=1.4;e.currentTarget.classList.toggle('on',ctl.autoRotate);};
 document.getElementById('vA').onclick=()=>go(cur,'A');document.getElementById('vB').onclick=()=>go(cur,'B');
 addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(Math.min(S.length-1,cur+1));if(e.key==='ArrowLeft')go(Math.max(0,cur-1));if(e.key==='a')go(cur,'A');if(e.key==='b')go(cur,'B');});
 const mat=new THREE.Mesh(new THREE.PlaneGeometry(900,900),new THREE.MeshStandardMaterial({roughness:.9,map:canvasTex(900,900,1.2,(c,W,D)=>{c.fillStyle='#2f5e4a';c.fillRect(0,0,W,D);c.strokeStyle='rgba(255,255,255,.16)';c.lineWidth=.6;for(let x=0;x<=W;x+=10){c.beginPath();c.moveTo(x,0);c.lineTo(x,D);c.stroke();c.beginPath();c.moveTo(0,x);c.lineTo(W,x);c.stroke();}})}));

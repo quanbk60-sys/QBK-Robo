@@ -87,10 +87,10 @@ S += [Paragraph('QBK-Robo Wall-E', TITLE), Paragraph('Hướng dẫn hàn · 2 t
           ['Mic INMP441 · TOF050C (VL6180X) · nút chạm TTP223', '1 mỗi loại', 'Hàn header vàng đi kèm'],
           ['Ampli MAX98357A + cọc vít xanh · loa', '1', 'Cắt đầu cắm trắng của loa'],
           ['Mạch sạc V713 · công tắc trượt', '1', 'Cổng USB-A đi kèm không dùng'],
-          ['Đế 2 pin 18650 + 2 pin Beston 3300 mAh', '1 + 2', '<b>Phải nối song song</b> (đo ra 3,7–4,2 V)'],
+          ['Đế 2 pin 18650 + 2 pin Beston 3300 mAh', '1 + 2', 'Đế <b>song song</b> (2 lò xo cùng 1 đầu), 2 pin lắp cùng chiều'],
           ['Trở 100k', '2', 'Cầu chia đo pin (anh có 10)'],
           ['Tụ 470 µF 16V', '2', 'Không bắt buộc'],
-          ['Dây đỏ/đen đã tuốt đầu', '~20 đôi', 'Đỏ: 5V, 3V3 · Đen: GND · Tín hiệu: màu nào cũng được, dán băng keo ghi số chân'],
+          ['Dây đỏ/đen đã tuốt đầu', '~20 đôi', 'Đỏ: 5V, 3V3, tín hiệu · Đen: GND'],
           ['3 đèn Edison', '2 (+1)', '2 bóng nối tiếp giữa 5V và GND'],
           ['Servo 360° · servo 180°', '2 · 3', 'Đang về'],
       ], [205, 55, 255]),
@@ -203,7 +203,7 @@ def pair(i):
     cells = [[img(f'h{i}A.jpg', width=253), img(f'h{i}B.jpg', width=253)]]
     t = Table(cells, colWidths=[257, 257]); t.setStyle(TableStyle([('LEFTPADDING', (0, 0), (-1, -1), 2), ('RIGHTPADDING', (0, 0), (-1, -1), 2), ('TOPPADDING', (0, 0), (-1, -1), 1), ('BOTTOMPADDING', (0, 0), (-1, -1), 1)]))
     return t
-S += [Paragraph('8 · 28 bước hàn (hình 3D)', H1),
+S += [Paragraph('8 · 30 bước hàn (hình 3D)', H1),
       Paragraph('Mỗi bước 2 hình chụp từ mô hình 3D <b>han-pcb-3d.html</b> (mở bằng trình duyệt để xoay, phóng to). '
                 'Đồ của bước đang làm có nhãn: nhãn đen = chân module, nhãn cam = lỗ trên tấm. '
                 'Hình "mặt dưới" là tấm đã lật ngang như khi cầm hàn: <b>cột 1 nằm bên phải</b>. Hàn tới đâu kiểm tra tới đó; mỗi lần hàn thêm thì rút USB, tắt công tắc.', P)]
