@@ -1,5 +1,5 @@
-# Tạo PDF hướng dẫn lắp Wall-E (vỏ Droid-E3D, đồ có sẵn + 5 servo, firmware DB-Wall-E Custom GPIO)
-# Chạy: python3 tao-pdf.py huong-dan-lap-walle.pdf   (ảnh lấy trong thư mục anh/ cạnh file này)
+# Tạo PDF hướng dẫn hàn Wall-E: 2 tấm PCB 18×24, firmware DB-Wall-E Custom GPIO, hàn dây không Dupont
+# Chạy: python3 tao-pdf.py huong-dan-lap-walle.pdf   (ảnh lấy trong thư mục anh/, chụp từ so-do-mach.html)
 import sys, os
 from reportlab.lib.pagesizes import A4
 from reportlab.pdfbase import pdfmetrics
@@ -7,7 +7,7 @@ from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.lib.styles import ParagraphStyle
 from reportlab.lib import colors
 from reportlab.platypus import (BaseDocTemplate, PageTemplate, Frame, Paragraph, Spacer, Table, TableStyle,
-                                KeepTogether, Image, PageBreak, ListFlowable, ListItem, CondPageBreak)
+                                Image, PageBreak, ListFlowable, ListItem, KeepTogether)
 from PIL import Image as PILImage
 
 OUT = sys.argv[1] if len(sys.argv) > 1 else 'huong-dan-lap-walle.pdf'
@@ -20,13 +20,12 @@ WARN = colors.HexColor('#b4541f')
 W = 515
 
 TITLE = ParagraphStyle('t', fontName='DVB', fontSize=25, leading=31, textColor=INK)
-SUB = ParagraphStyle('s', fontName='DVB', fontSize=13, leading=18, textColor=ACC, spaceAfter=8)
-H1 = ParagraphStyle('h1', fontName='DVB', fontSize=18, leading=23, textColor=INK, spaceBefore=4, spaceAfter=6)
-H2 = ParagraphStyle('h2', fontName='DVB', fontSize=12.5, leading=16, textColor=ACC, spaceBefore=10, spaceAfter=4)
-P = ParagraphStyle('p', fontName='DV', fontSize=9.4, leading=13.4, textColor=BODY, spaceAfter=4)
+SUB = ParagraphStyle('s', fontName='DVB', fontSize=12.5, leading=17, textColor=ACC, spaceAfter=8)
+H1 = ParagraphStyle('h1', fontName='DVB', fontSize=17, leading=22, textColor=INK, spaceBefore=2, spaceAfter=6)
+H2 = ParagraphStyle('h2', fontName='DVB', fontSize=12, leading=16, textColor=ACC, spaceBefore=8, spaceAfter=4)
+P = ParagraphStyle('p', fontName='DV', fontSize=9.3, leading=13.3, textColor=BODY, spaceAfter=4)
 SM = ParagraphStyle('sm', parent=P, fontSize=8, leading=11, textColor=MUTED)
-CAPT = ParagraphStyle('cap', parent=SM, alignment=1)
-CELL = ParagraphStyle('c', fontName='DV', fontSize=8.5, leading=11.2, textColor=BODY)
+CELL = ParagraphStyle('c', fontName='DV', fontSize=8.4, leading=11.2, textColor=BODY)
 CELLB = ParagraphStyle('cb', parent=CELL, fontName='DVB')
 TH = ParagraphStyle('th', parent=CELL, fontName='DVB', fontSize=8, textColor=INK)
 NOTE = ParagraphStyle('n', parent=P, fontSize=8.8, leading=12.4)
@@ -66,175 +65,154 @@ def img(name, width=W, maxh=None):
 
 def footer(c, d):
     c.saveState(); c.setFont('DV', 7.5); c.setFillColor(MUTED)
-    c.drawString(40, 22, 'QBK-Robo Wall-E · vỏ Droid-E3D · đồ có sẵn + 5 servo · firmware DB-Wall-E Custom GPIO')
+    c.drawString(40, 22, 'QBK-Robo Wall-E · 2 tấm PCB 18×24 · firmware DB-Wall-E Custom GPIO · hàn dây')
     c.drawRightString(555, 22, f'Trang {d.page}'); c.restoreState()
 
 
 doc = BaseDocTemplate(OUT, pagesize=A4, leftMargin=40, rightMargin=40, topMargin=40, bottomMargin=40,
-                      title='QBK-Robo Wall-E · hướng dẫn lắp', author='QBK-Robo')
+                      title='QBK-Robo Wall-E · hướng dẫn hàn', author='QBK-Robo')
 doc.addPageTemplates([PageTemplate(id='p', frames=[Frame(40, 40, W, 762, id='f')], onPage=footer)])
 S = []
 
-# ---------- Bìa ----------
-S += [Paragraph('QBK-Robo Wall-E', TITLE), Paragraph('Hướng dẫn lắp và hàn · vỏ Droid-E3D · đồ có sẵn + 5 servo', SUB),
-      img('b0A.jpg', maxh=330), Spacer(1, 8),
-      Paragraph('Robot Wall-E nói chuyện bằng giọng nói, chạy bằng 2 dải xích, tay và đầu cử động được. Khung in 3D theo bộ vỏ '
-                '<b>Droid-E3D Cyberbrick Edition</b> (MakerWorld). Phần ruột dùng đồ anh đang có, chỉ mua thêm 5 servo. '
-                'Phần mềm là firmware miễn phí <b>"DB-WALL-E Robot Big Custom GPIO"</b> của DB-Robot (dbrobot.vn, tác giả @hoanganhsell), '
-                'nạp trên trang của họ và tự chọn chân sau khi nạp.', P),
-      Paragraph('Tài liệu đi kèm trong thư mục <b>design/walle-do-co-san/</b>: <b>so-do-mach.html</b> (sơ đồ nối dây) và '
-                '<b>lap-rap-3d.html</b> (mô hình 3D, bấm qua từng bước, xoay xem được). Ảnh 3D trong file này chụp từ mô hình đó. '
-                'Mô hình vỏ là khối đơn giản theo sách Droid-E3D, không đúng từng chi tiết.', P),
+# ---------- 1. Tổng quan + đồ ----------
+S += [Paragraph('QBK-Robo Wall-E', TITLE), Paragraph('Hướng dẫn hàn · 2 tấm PCB 18 × 24 lỗ · không dùng dây Dupont', SUB),
+      Paragraph('Phần mềm: firmware miễn phí <b>"DB-WALL-E Robot Big Custom GPIO"</b> của DB-Robot (dbrobot.vn, tác giả @hoanganhsell), đã nạp. '
+                'Chân nối theo đúng <b>bản đồ chân mặc định</b> của firmware, chỉ đổi 5 ô trên trang cấu hình (mục 7). '
+                'Vỏ: Droid-E3D Cyberbrick Edition, phần nhựa lắp theo sách gốc.', P),
+      Paragraph('1 · Đồ dùng', H1),
+      tbl(['Món', 'SL', 'Ghi chú'], [
+          ['ESP32-S3 N16R8 + 2 thanh header đực 20 chân', '1', 'Tháo camera. Hàn header rồi hàn lên tấm 1'],
+          ['Tấm PCB 18 × 24 lỗ (cột 1–18, hàng A–X)', '2', 'Tấm 1: board + servo · Tấm 2: ampli + đo pin + nguồn'],
+          ['Màn 1.8" ST7735 128×160 (8 chân)', '1', 'Dùng hàng chân cong đi kèm'],
+          ['Mic INMP441 · TOF050C (VL6180X) · nút chạm TTP223', '1 mỗi loại', 'Hàn header vàng đi kèm'],
+          ['Ampli MAX98357A + cọc vít xanh · loa', '1', 'Cắt đầu cắm trắng của loa'],
+          ['Mạch sạc V713 · công tắc trượt', '1', 'Cổng USB-A đi kèm không dùng'],
+          ['Đế 2 pin 18650 + 2 pin Beston 3300 mAh', '1 + 2', '<b>Phải nối song song</b> (đo ra 3,7–4,2 V)'],
+          ['Trở 100k', '2', 'Cầu chia đo pin (anh có 10)'],
+          ['Tụ 470 µF 16V', '2', 'Không bắt buộc'],
+          ['Dây đỏ/đen đã tuốt đầu', '~20 đôi', 'Đỏ: 5V, 3V3 · Đen: GND · Tín hiệu: màu nào cũng được, dán băng keo ghi số chân'],
+          ['3 đèn Edison', '2 (+1)', '2 bóng nối tiếp giữa 5V và GND'],
+          ['Servo 360° · servo 180°', '2 · 3', 'Đang về'],
+      ], [205, 55, 255]),
       Spacer(1, 6),
-      tbl(['Mục', 'Nội dung', 'Trang'], [
-          ['1', 'Danh sách đồ', '2'], ['2', 'Sơ đồ nối dây và nguồn', '3–4'], ['3', 'Bảng chân, điền trang cấu hình', '5'],
-          ['4', 'Nạp firmware', '6'], ['5', 'Lắp khung theo sách Droid-E3D', '6'], ['6', 'Các bước lắp và hàn (22 bước, ảnh 3D)', '7–17'],
-          ['7', 'Kiểm tra và xử lý sự cố', '18']], [40, 400, 75]),
+      note('Không dùng', 'camera OV3660, mạch MX1508 (đỏ), 2 motor N20, SHT31, cổng USB-A.'),
       PageBreak()]
 
-# ---------- 1. Danh sách đồ ----------
-S += [Paragraph('1 · Danh sách đồ', H1),
-      tbl(['Món', 'SL', 'Dùng vào', 'Tình trạng'], [
-          ['ESP32-S3 N16R8 (board 20 chân/hàng)', '1', 'Bộ não, chạy firmware', 'Có · <b>tháo camera</b>'],
-          ['Màn TFT 1.8" ST7735 128×160 (8 chân)', '1', 'Mặt trước (tấm FACE)', 'Có'],
-          ['Mic INMP441', '1', 'Dưới nắp trên', 'Có'],
-          ['Ampli MAX98357A + loa', '1+1', 'Vách trái', 'Có'],
-          ['Cảm biến khoảng cách TOF050C (VL6180X)', '1', 'Mắt trái, thay HC-SR04 trong sách', 'Có'],
-          ['Nút chạm TTP223', '1', 'Nắp trên', 'Có'],
-          ['Mạch sạc V713 Type-C 2 in 1', '1', 'Sạc pin + tăng áp 5V', 'Có'],
-          ['Pin 18650 + đế 2 pin song song', '2+1', 'Dưới sàn thân', 'Có'],
-          ['Công tắc trượt', '1', 'Nắp sau', 'Có'],
-          ['Đèn Edison', '2 (+1 dự phòng)', 'Lưng, 2 bóng nối tiếp', 'Có'],
-          ['Tụ 470 µF 16V', '2', 'Sát VIN ampli · chỗ chia nguồn servo', 'Có'],
-          ['Trở 100k', '2', 'Cầu chia đo pin', 'Có'],
-          ['PCB lỗ 5×7, hàng chân cái, dây Dupont, ống co, keo nến', '—', 'Đế board, thanh nguồn', 'Có'],
-          ['<b>Servo 360°</b> (cỡ 9g)', '2', 'Kéo 2 dải xích', '<b>Mua thêm</b>'],
-          ['<b>Servo 180°</b> (cỡ 9g)', '3', '2 tay, 1 đầu gật', '<b>Mua thêm</b>'],
-      ], [190, 60, 165, 100]),
-      Spacer(1, 6),
-      note('Không dùng', 'Camera OV3660 (firmware không hỗ trợ, tháo ra cất đi), SHT31, 2 motor N20, mạch MX1508, PCA9685. '
-           'Các đế nhựa xanh dương "Cyberbrick supports" trong sách là đế riêng cho bộ Cyberbrick, không cần in.'),
-      Spacer(1, 4),
-      note('Đo vỏ trước', 'Pin 18650 dài 65 mm, to hơn pin 14500 trong sách. In xong thân thì đo lòng trong dưới sàn. '
-           'Không vừa đế 2 pin thì dùng 1 pin.', WARN),
-      PageBreak()]
-
-# ---------- 2. Sơ đồ ----------
+# ---------- 2. Sơ đồ nối dây ----------
 S += [Paragraph('2 · Sơ đồ nối dây', H1),
-      Paragraph('Dây tín hiệu vẽ màu. Nhãn 3V3 là chân 3V3 của board, 5V là thanh 5V sau công tắc, GND nối chung. '
-                'Chân 35, 36, 37 là của PSRAM, không cắm. Chân 0 và 20 để trống.', P),
-      img('so-do-noi-day.jpg', maxh=640), PageBreak(),
-      Paragraph('Nguồn', H1), img('so-do-nguon.jpg'), Spacer(1, 8),
-      note('Trước khi hàn pin', 'Cắm sạc USB-C vào V713, đo 2 chấm "5V + −" ở cạnh trái bằng VOM phải ra khoảng 5V. '
-           'Đúng thì 2 chấm "+ −" ở mép trên là chỗ hàn pin. Dây đỏ vào +, đen vào −.', WARN), Spacer(1, 4),
-      note('5 servo ăn chung nguồn', 'Lúc 5 servo cùng giật, dòng có thể lên 2–3 A. Robot tự khởi động lại hoặc màn chớp khi servo chạy '
-           'là V713 hoặc công tắc trượt không gánh nổi: khi đó mới mua mạch tăng áp 5V 3A riêng cho servo.', WARN), Spacer(1, 4),
-      note('Đèn Edison nối tiếp', '+ bóng 1 vào 5V, − bóng 1 nối + bóng 2, − bóng 2 vào GND, không cần trở. Thử trước bằng 2 pin tiểu (3V): '
-           'sáng rõ là bóng 3V, nối tiếp như trên. Chỉ le lói là bóng 5V, nối thẳng từng bóng vào 5V.'),
+      Paragraph('Mỗi chân module nối tới chân nào của board. Đường đứt là dây servo cổ đi sang hàng chân bên kia. '
+                'Chân 35, 36, 37 là của PSRAM, không hàn gì. Chân 0, 19, 20, 46, 45, 47, 48, 38, 39, 40 để trống.', P),
+      img('so-do-noi-day.jpg', maxh=640), PageBreak()]
+
+# ---------- 3. Hai tấm PCB ----------
+S += [Paragraph('3 · Tấm 1: board ESP32 + 5 servo', H1),
+      Paragraph('Nhìn từ mặt trên. Gọi lỗ theo cột-hàng, ví dụ <b>5E</b> = cột 5 hàng E. <b>Cầu thiếc và dây đều hàn ở mặt dưới</b>. '
+                'Vạch bạc = cầu thiếc nối lỗ liền nhau cùng hàng. Đường đứt = dây có vỏ. Vạch đỏ/đen/cam dọc = thanh nguồn (dây tuốt vỏ hàn dọc cột).', P),
+      note('Đếm trước khi hàn', 'cắm thử board xuống tấm, đếm khoảng cách 2 hàng chân. Hình vẽ theo <b>9 lỗ</b> (cột 5 và 14). '
+           'Nếu là <b>10 lỗ</b>: hàng trái dời sang cột 4, các lỗ "cột 4" bên trái đổi thành "cột 3". Hàng phải luôn ở cột 14.', WARN),
+      Spacer(1, 4), img('tam-1.jpg', maxh=470), PageBreak(),
+      Paragraph('Tấm 1 · danh sách mối hàn', H2),
+      tbl(['Mối hàn (mặt dưới)', 'Làm gì'], [
+          ['Hàng chân board', 'Hàn 2 thanh header vào board (nhựa đen ở mặt dưới board). Cắm hàng trái cột 5, hàng phải cột 14, từ hàng E (3V3 · TX) tới hàng X (5V · GND). Đầu USB chìa ra mép X. Hàn 40 chân.'],
+          ['Cột 17 · cột 18 (A→X)', 'Dây đỏ tuốt vỏ hàn dọc cột 17 = thanh 5V. Dây đen dọc cột 18 = thanh GND.'],
+          ['Cột 1 (A→X) · cột 2 (A→F)', 'Cột 1 = GND phụ, cột 2 = 3V3, cho 4 module ở xa (màn, mic, TOF, nút chạm).'],
+          ['Cầu 2E–5E', 'Chân 3V3 của board sang thanh 3V3.'],
+          ['Dây 1A → 18A', 'GND phụ cột 1 nối thanh GND cột 18.'],
+          ['Dây 5X → 17X · dây 14X → 18X', 'Chân 5V board vào thanh 5V, chân GND board vào thanh GND.'],
+          ['Header 3 chân ở cột 16–17–18, hàng G H I J K', 'Chân giữa nằm trên thanh 5V, chân ngoài trên thanh GND. Cắm servo dây nâu ra cột 18.'],
+          ['Cầu G, H, I, J: 14→16', 'GPIO 1, 2, 42, 41 sang chân tín hiệu servo bánh trái, bánh phải, tay trái, tay phải. <b>Hàng K không cầu</b> (14K là GPIO40).'],
+          ['Dây 4U → 16K', 'GPIO12 sang servo cổ (dây có vỏ, đi dưới board).'],
+          ['Cầu 4–5 hàng G H I J K L M N O P R S T U V W', 'Lỗ cột 4 kế bên mỗi chân để hàn dây đi xa. Hàng Q (46) không cầu.'],
+          ['Cầu 14U–15U', 'GPIO21: dây nút chạm hàn vào 15U.'],
+          ['Tụ 17B–18B', 'Chân dài (+) vào 17B. Không có tụ thì bỏ qua.'],
+          ['17C · 18C', 'Dây 5V và GND từ tấm 2 (17A, 18A) vào đây.'],
+      ], [170, 345], bold_first=True),
+      Paragraph('Dây đi xa hàn vào lỗ cột 4 (tấm 1)', H2),
+      tbl(['Lỗ', 'GPIO', 'Dây tới'], [
+          ['4G · 4H · 4I', '4 · 5 · 6', 'Mic WS · SCK · SD'], ['4J · 4K · 4L', '7 · 15 · 16', 'Tấm 2: 2E (DIN) · 2D (BCLK) · 2C (LRC)'],
+          ['4M · 4P', '17 · 3', 'TOF050C SDA · SCL'], ['4R · 4S · 4O', '9 · 10 · 8', 'Màn SCL · SDA · DC'],
+          ['4N · 4W · 4V', '18 · 14 · 13', 'Màn RST · CS · BLK'], ['4T', '11', 'Tấm 2: 8R (đo pin)'],
+          ['15U', '21', 'Nút chạm I/O'], ['cột 2 · cột 1', '3V3 · GND', 'VDD/VCC/VIN và GND của màn, mic, TOF, nút chạm'],
+      ], [110, 80, 325], bold_first=True),
+      PageBreak(),
+      Paragraph('4 · Tấm 2: ampli + đo pin + nguồn', H1),
+      img('tam-2.jpg', maxh=470), Spacer(1, 4),
+      tbl(['Mối hàn (mặt dưới)', 'Làm gì'], [
+          ['Ampli: 7 chân ở cột 3, hàng C→I', 'Thứ tự LRC, BCLK, DIN, GAIN, SD, GND, Vin. Đối chiếu chữ in trên mạch, khác thứ tự thì theo chữ in.'],
+          ['Cầu 2–3 hàng C, D, E', 'Dây từ tấm 1 vào 2C (GPIO16), 2D (GPIO15), 2E (GPIO7).'],
+          ['Dây 3H → 18H · dây 3I → 17I', 'GND ampli vào thanh GND, Vin vào thanh 5V. GAIN, SD để trống.'],
+          ['Cột 17 · 18 (A→X)', 'Thanh 5V, GND. Dây 17A → tấm 1 17C, dây 18A → tấm 1 18C.'],
+          ['Trở 1: 6N–6R · trở 2: 7R–7V', 'Cầu 5N–6N, 6R–8R, 7V–8V. Dây từ chấm B+ V713 vào 5N. Dây 8R → tấm 1 4T. Dây 8V → 18V.'],
+          ['Tụ 17K–18K', 'Chân dài (+) vào 17K.'],
+          ['17X · 18X', '5V sau công tắc vào 17X, 5V− của V713 vào 18X.'],
+          ['17U · 18U', 'Đèn Edison: + bóng 1 vào 17U, − bóng 2 vào 18U, giữa 2 bóng nối nhau.'],
+          ['Cọc vít trên ampli', 'Loa: cắt đầu cắm trắng, đỏ vào +, đen vào −.'],
+      ], [170, 345], bold_first=True),
       PageBreak()]
 
-# ---------- 3. Bảng chân ----------
-S += [Paragraph('3 · Bảng chân', H1),
-      tbl(['Module', 'Chân module', 'Nối tới'], [
-          ['Mic INMP441', 'WS / SCK / SD', 'GPIO4 / GPIO5 / GPIO6'], ['', 'L/R · VDD · GND', 'GND · 3V3 · GND'],
-          ['Ampli MAX98357A', 'DIN / BCLK / LRC', 'GPIO7 / GPIO15 / GPIO16'], ['', 'VIN · GND', '5V (tụ 470 µF sát chân) · GND'],
-          ['Màn TFT 1.8" ST7735', 'SCL / SDA / RST', 'GPIO9 / GPIO10 / GPIO11'], ['', 'DC / CS / BLK', 'GPIO12 / GPIO13 / GPIO14'], ['', 'VDD · GND', '3V3 · GND'],
-          ['TOF050C', 'SDA / SCL', 'GPIO38 / GPIO39'], ['', 'VIN · GND · INT · SHUT', '3V3 · GND · trống · trống'],
-          ['Nút chạm TTP223', 'I/O · VCC · GND', 'GPIO17 · 3V3 · GND'],
-          ['Đo pin', 'cầu 100k/100k: trên / giữa / dưới', 'pin + / GPIO8 / GND'],
-          ['Servo bánh trái / phải (360°)', 'dây cam', 'GPIO1 / GPIO2'],
-          ['Servo tay trái / tay phải / đầu (180°)', 'dây cam', 'GPIO42 / GPIO41 / GPIO40'],
-          ['5 servo', 'dây đỏ · dây nâu', 'thanh 5V · thanh GND'],
-          ['ESP32-S3', '5V · GND', 'thanh 5V · thanh GND'],
-      ], [170, 155, 190], bold_first=True),
-      Paragraph('Điền vào trang cấu hình firmware', H2),
-      Paragraph('Nạp xong, robot phát wifi riêng. Điện thoại vào wifi đó, mở trình duyệt gõ <b>192.168.4.1:8080</b> '
-                '(robot đã từng vào wifi nhà thì gõ IP-của-robot:8080), điền theo bảng, lưu rồi khởi động lại. '
-                'Tên mục trên trang có thể ghi khác một chút, chọn theo ý nghĩa.', P),
-      tbl(['Nhóm', 'Mục', 'Chọn / điền'], [
-          ['Mic', 'WS / SCK / SD', '4 / 5 / 6'], ['Loa', 'DIN / BCLK / LRC', '7 / 15 / 16'],
-          ['Màn hình', 'Chip · kích thước', 'ST7735 · 128×160'], ['Màn hình', 'SCL / SDA / RST / DC / CS / BLK', '9 / 10 / 11 / 12 / 13 / 14'],
-          ['Cảm biến', 'Loại · SDA / SCL', 'TOF VL6180X · 38 / 39'], ['Nút chạm', 'Chân', '17'],
-          ['Servo', 'Bánh trái / bánh phải', '1 / 2'], ['Servo', 'Tay trái / tay phải / đầu', '42 / 41 / 40'],
-          ['Pin', 'Chân đo pin', '8'], ['HC-SR04 · thẻ SD · LED WS2812', '—', 'không dùng'],
-      ], [150, 200, 165]),
-      Spacer(1, 6),
-      note('Kiểm tra màn trước khi lắp', 'bản Custom cho chọn chip <b>7735</b> (ghi rõ trong mô tả), nên màn 1.8" của anh nhiều khả năng dùng được. '
-           'Mô tả chưa ghi rõ cỡ 128×160, nên nạp xong mở trang cấu hình xem mục kích thước có <b>128×160</b>. Nếu không có mới cần màn ST7789 240×320 (cùng 8 chân, cắm đúng chân 9–14).'), Spacer(1, 4),
-      note('Màn sai màu hoặc lệch mép', 'đổi tùy chọn đảo màu, RGB/BGR, xoay màn trong trang cấu hình (nếu có), lưu và thử lại.'), Spacer(1, 4),
-      note('% pin lệch', 'firmware tính theo biến trở 104 có chỉnh. Dùng 2 trở 100k cố định thì con số có thể lệch. Muốn đúng thì mua 1 biến trở 104 thay vào.'),
-      PageBreak()]
-
-# ---------- 4. Nạp firmware + 5. Lắp khung ----------
-S += [Paragraph('4 · Nạp firmware', H1),
-      bullets(['Tháo cáp camera khỏi board. Board chưa cắm module nào.',
-               'Cắm board vào máy tính bằng cáp USB truyền được dữ liệu, cổng COM của board. Máy chưa nhận cổng thì cài driver CH340 (trang firmware có link).',
-               'Mở <b>dbrobot.vn/firmware.html</b> bằng Chrome, Edge hoặc Cốc Cốc, chọn bản <b>"DB-WALL-E Robot Big Custom GPIO"</b>, bấm <b>Kết nối &amp; Cài firmware</b>, chọn cổng COM, chờ chạy tới 100%.',
-               'Bấm nút RST trên board. Điện thoại vào wifi robot phát ra, mở <b>192.168.4.1:8080</b>, điền chân theo bảng ở mục 3, lưu, khởi động lại.',
-               'Cài wifi nhà và tài khoản nói chuyện theo hướng dẫn hiện trên màn hoặc trên trang dbrobot.vn.']),
-      note('Nạp lại sau này', 'Luôn gạt công tắc nguồn pin TẮT khi cắm USB vào máy tính. Không cấp cùng lúc 5V từ pin và từ USB.', WARN),
+# ---------- 5. Nguồn ----------
+S += [Paragraph('5 · Nguồn', H1), img('so-do-nguon.jpg'), Spacer(1, 6),
+      note('Đế pin phải song song', 'lắp 2 pin, đo 2 dây đỏ–đen của đế. <b>3,7–4,2 V</b>: song song, dùng được. '
+           '<b>7,4–8,4 V</b>: nối tiếp, <b>không được hàn vào V713</b> (dùng 1 pin hoặc đổi dây đế sang song song).', WARN), Spacer(1, 4),
+      note('Đo V713 trước khi hàn pin', 'cắm sạc USB-C, đo 2 chấm "5V + −" cạnh trái phải ra khoảng 5V. Đúng thì 2 chấm "+ −" mép trên là chỗ hàn pin.', WARN), Spacer(1, 4),
+      note('5 servo ăn chung nguồn', 'robot tự khởi động lại khi servo chạy là sụt nguồn: sạc đầy pin, thêm tụ; vẫn bị thì mua mạch tăng áp 5V 3A riêng cho servo.'),
       Spacer(1, 10),
-      Paragraph('5 · Lắp khung theo sách Droid-E3D', H1),
-      Paragraph('Phần nhựa và ốc lắp đúng theo sách gốc của bộ vỏ. Chỉ thay những chỗ dưới đây:', P),
-      tbl(['Trang trong sách', 'Làm theo sách', 'Thay đổi cho bản này'], [
-          ['Glued Parts', 'Dán keo các chi tiết', 'Giữ nguyên'],
-          ['Wheels Assembly', 'Bánh trên, bánh trước, bánh sau, bánh răng lớn', 'Giữ nguyên'],
-          ['Motors Assembly', 'Servo 360° PG002 kéo bánh răng', 'Dùng servo 360° của anh (cùng cỡ 9g). Dây cam: trái → GPIO1, phải → GPIO2'],
-          ['Top Wheels / Body', 'Ráp thân, mặt FACE, nắp sau', 'Không in đế xanh Cyberbrick. Khoét ô kính cho màn 1.8" ở FACE nếu mẫu chưa có'],
-          ['Track System', 'Lắp xích, chỉnh độ căng', 'Giữ nguyên, làm sau cùng'],
-          ['Arms Assembly', 'Servo 180° PG001 cho tay', 'Servo 180° của anh. Trái → GPIO42, phải → GPIO41'],
-          ['Head Assembly', 'Servo đầu + cảm biến HC-SR04 ở 2 mắt', 'Servo 180° gật → GPIO40. TOF050C đặt ở mắt trái, chèn xốp cho chặt'],
-          ['Cyberbrick Components', 'Mạch thu, module công tắc, pin 14500 7,4V', 'Bỏ hết, thay bằng ESP32 + V713 + 2 pin 18650 (mục 6)'],
-      ], [105, 170, 240], bold_first=True),
-      Spacer(1, 6),
-      note('Cần servo', 'Sách dặn: bật nguồn cho servo về giữa rồi mới bắt vít cần servo. Làm vậy với 2 tay và đầu.'),
+      Paragraph('6 · Bảng chân', H1),
+      tbl(['Module', 'Chân module', 'GPIO'], [
+          ['Màn 1.8" ST7735', 'SCL · SDA · DC · RST · CS · BLK', '9 · 10 · 8 · 18 · 14 · 13'],
+          ['Mic INMP441', 'WS · SCK · SD · L/R', '4 · 5 · 6 · GND'],
+          ['Ampli MAX98357A', 'DIN · BCLK · LRC', '7 · 15 · 16'],
+          ['TOF050C', 'SDA · SCL', '17 · 3'],
+          ['Nút chạm TTP223', 'I/O', '<b>21</b> (đổi trên trang)'],
+          ['Đo pin', 'điểm giữa 2 trở 100k', '<b>11</b> (đổi trên trang)'],
+          ['Servo', 'bánh trái · bánh phải · tay trái · tay phải · cổ', '1 · 2 · 42 · 41 · 12'],
+      ], [130, 215, 170], bold_first=True),
       PageBreak()]
 
-# ---------- 6. Các bước (lấy nội dung từ lap-rap-3d.html để luôn khớp mô hình) ----------
-import re, html as _html
-_src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lap-rap-3d.html'), encoding='utf-8').read()
-STEPS = re.findall(r"\{g:'([^']*)',t:'([^']*)'.*?h:`(.*?)`\}", _src, re.S)
-def conv(h):
-    out = []; warn = re.findall(r'<div class="warn">(.*?)</div>', h, re.S); h = re.sub(r'<div class="warn">.*?</div>', '', h, flags=re.S)
-    intro = h.split('<ul>')[0].strip()
-    if intro: out.append(Paragraph(intro, P))
-    items = re.findall(r'<li>(.*?)</li>', h, re.S)
-    if items: out.append(bullets(items))
-    for w in warn: out += [Spacer(1, 3), note('Lưu ý', w, WARN)]
-    return out
-def pair(i):
-    cells = [[img(f'b{i}A.jpg', width=252), img(f'b{i}B.jpg', width=252)], [Paragraph('A · Vị trí lắp', CAPT), Paragraph('B · Nối dây', CAPT)]]
-    t = Table(cells, colWidths=[257, 257]); t.setStyle(TableStyle([('LEFTPADDING', (0, 0), (-1, -1), 2), ('RIGHTPADDING', (0, 0), (-1, -1), 2), ('TOPPADDING', (0, 0), (-1, -1), 1), ('BOTTOMPADDING', (0, 0), (-1, -1), 1)]))
-    return t
-S += [Paragraph('6 · Các bước lắp và hàn', H1),
-      Paragraph('22 bước, mỗi bước 2 hình chụp từ mô hình 3D. <b>Hình A</b>: đồ tách ra, mũi tên cam chỉ hướng lắp, nhãn ghi cách gắn. '
-                '<b>Hình B</b>: cận cảnh dây, nhãn đen là tên chân ở module, nhãn cam là chân trên board hoặc thanh nguồn. '
-                'Trái/phải tính theo robot (nhìn từ sau lưng robot). Lắp xong bước nào thử bước đó; mỗi lần cắm thêm thì rút USB, tắt công tắc.', P)]
-group = None
-for i, (g, t, h) in enumerate(STEPS):
-    if i == 0: continue
-    blk = []
-    if g != group: group = g; blk.append(Paragraph(g, SUB))
-    blk += [Paragraph(t, H2), pair(i), Spacer(1, 3)] + conv(h) + [Spacer(1, 8)]
-    S.append(CondPageBreak(330)); S.append(KeepTogether(blk))
+# ---------- 7. Trang cấu hình ----------
+S += [Paragraph('7 · Trang cấu hình firmware', H1),
+      Paragraph('Robot đã vào wifi nhà: điện thoại nối cùng wifi, mở <b>IP-của-robot:8080</b> (xem IP trong app modem, tên thiết bị kiểu Xiaozhi/espressif). '
+                'Chưa có wifi nhà thì vào wifi robot phát ra, mở <b>192.168.4.1:8080</b>.', P),
+      tbl(['Mục trên trang', 'Mặc định', 'Đổi thành'], [
+          ['Siêu âm TRIG · ECHO', 'GPIO 11 · 46', '<b>– không lắp –</b> cả hai'],
+          ['WS2812 DIN', 'GPIO 47', '<b>– không lắp –</b>'],
+          ['Chân chạm', '– không lắp –', '<b>GPIO 21</b>, mức CAO'],
+          ['Chân đo áp', '– không lắp –', '<b>GPIO 11</b>'],
+          ['Chip màn', 'Tự động (ST7789 240×320)', '<b>ST7735 128×160</b>'],
+          ['Bánh, tay, cổ, VL53L0X, màn, mic, loa', 'mặc định', 'giữ nguyên'],
+      ], [170, 150, 195], bold_first=True),
+      Spacer(1, 6),
+      note('Thứ tự bấm', 'đổi siêu âm, WS2812 về "không lắp", chân chạm 21 → <b>Chỉ lưu</b> → ô "Chân đo áp" hiện GPIO 11, chọn 11 → chọn chip màn → <b>LƯU &amp; KHỞI ĐỘNG LẠI</b>.'),
+      Spacer(1, 4),
+      note('Cảm biến khoảng cách', 'trang ghi VL53L0X, TOF050C là VL6180X. Có thể vẫn đo được. Không được thì robot vẫn chạy, chỉ mất tự tránh vật cản.', WARN),
+      Spacer(1, 10),
+      Paragraph('8 · Thứ tự hàn, hàn tới đâu thử tới đó', H1),
+      bullets(['<b>Header</b> vào board (2 thanh 20 chân), TOF050C, ampli, mic; màn dùng hàng chân cong; cọc vít xanh vào ampli.',
+               '<b>Tấm 1</b>: board (đếm 9 hay 10 lỗ trước), thanh 5V/GND/3V3, cầu 2E–5E. Cắm USB: đèn ON sáng, vào được trang cấu hình.',
+               '<b>Màn</b>: 6 dây tín hiệu + 3V3 + GND, chọn chip ST7735. Cắm USB: màn lên hình.',
+               '<b>Tấm 2</b>: ampli, loa, 5 dây sang tấm 1. <b>Mic</b>. Cắm USB: nói chuyện được.',
+               '<b>TOF050C, nút chạm</b>, đổi 5 ô trên trang cấu hình.',
+               '<b>Nguồn</b>: đo đế pin và V713, hàn pin, công tắc, cầu chia, tụ, đèn Edison.',
+               '<b>Servo</b> (khi về): 5 cụm header, header 3 chân, dây nâu ra cột 18. Bật nguồn cho servo về giữa rồi mới bắt vít cần.']),
+      Spacer(1, 4),
+      note('Mỗi lần hàn thêm', 'rút USB, gạt công tắc TẮT. Không cấp cùng lúc 5V từ pin và từ USB.', WARN),
+      PageBreak()]
 
-# ---------- 7. Sự cố ----------
-S += [PageBreak(), Paragraph('7 · Kiểm tra và xử lý sự cố', H1),
+# ---------- 9. Sự cố ----------
+S += [Paragraph('9 · Xử lý sự cố', H1),
       tbl(['Hiện tượng', 'Nguyên nhân hay gặp', 'Cách xử lý'], [
-          ['Máy tính không thấy cổng COM', 'Cáp chỉ sạc, chưa có driver, cắm nhầm cổng', 'Đổi cáp, cài driver CH340, thử cổng USB-C còn lại'],
-          ['Màn trắng hoặc đen', 'Sai chân hoặc sai chip trong trang cấu hình', 'Kiểm lại 6 dây tím, chọn đúng ST7735 128×160'],
-          ['Màn lên nhưng sai màu, lệch mép', 'Kiểu màn khác chuẩn', 'Đổi đảo màu, RGB/BGR, xoay trong trang cấu hình'],
-          ['Không nghe được, không nói được', 'Đảo WS/SCK, L/R mic để hở', 'Kiểm 4/5/6 và 7/15/16, L/R mic nối GND'],
-          ['Loa rè, robot hú', 'Mic sát loa, thiếu tụ VIN', 'Tách mic xa loa, thêm tụ 470 µF sát VIN ampli'],
-          ['Robot tự khởi động lại khi servo chạy', 'Sụt nguồn 5V', 'Sạc đầy pin, kiểm tụ ở thanh 5V; vẫn bị thì mua tăng áp 5V 3A riêng cho servo'],
-          ['Servo giật lúc bật nguồn', 'Chưa có tín hiệu, hoặc cắm nhầm chân 0/20', 'Bình thường nếu chỉ giật 1 lần; kiểm lại chân 1, 2, 40–42'],
-          ['Xích bò khi đứng yên', 'Điểm dừng servo 360° lệch', 'Chỉnh vít điểm dừng hoặc trong trang cấu hình'],
-          ['Không đo được khoảng cách', 'Đảo SDA/SCL, chọn sai loại TOF', 'SDA 38, SCL 39, chọn VL6180X'],
-          ['Cấp pin mà board không sáng', 'Chân 5V chưa nối vào mạch', 'Xem mặt board gần 2 cổng USB-C có cặp chấm hàn "IN-OUT" không, hàn nối lại'],
-      ], [140, 170, 205], bold_first=True),
+          ['Nạp báo "Chip not detected"', 'Chip chưa vào chế độ nạp', 'Giữ BOOT, bấm thả RST, thả BOOT rồi nạp lại; hoặc cắm cổng USB-C còn lại'],
+          ['Không thấy wifi robot', 'Robot đã vào wifi nhà', 'Mở IP:8080 qua wifi nhà; muốn phát lại: bấm RST rồi bấm nhanh BOOT, hoặc tắt modem'],
+          ['Màn trắng hoặc đen', 'Sai chip màn, sai dây', 'Chọn ST7735 128×160, kiểm 6 dây 9/10/8/18/14/13'],
+          ['Màn sai màu, lệch mép', 'Kiểu màn khác chuẩn', 'Đổi đảo màu, RGB/BGR, xoay trong trang cấu hình'],
+          ['Không nghe, không nói được', 'Đảo dây I2S, L/R mic hở', 'Kiểm 4/5/6, 7/15/16, L/R mic nối GND'],
+          ['Robot tự khởi động lại khi servo chạy', 'Sụt nguồn 5V', 'Sạc đầy pin, thêm tụ; vẫn bị thì mua tăng áp 5V 3A cho servo'],
+          ['Servo không chạy', 'Cắm ngược, thiếu cầu thiếc', 'Dây nâu ra cột 18; kiểm cầu 14→16 hàng G–J, dây 4U→16K'],
+          ['Thiếc dính 2 hàng', 'Cầu thiếc lan', 'Hút thiếc, kiểm bằng VOM thang thông mạch giữa các hàng'],
+          ['Cấu hình hỏng, robot không lên', 'Lưu sai chân', 'Rút cắm nguồn 3 lần liên tiếp (mỗi lần dưới 15 giây) để về mặc định'],
+      ], [140, 150, 225], bold_first=True),
       Spacer(1, 8),
-      Paragraph('Firmware: "DB-WALL-E Robot Big Custom GPIO", DB-Robot (dbrobot.vn), tác giả @hoanganhsell, miễn phí. '
-                'Bộ vỏ: Droid-E3D Cyberbrick Edition (makerworld.com/en/models/1805594). Tên các trang sách nhắc ở mục 5 là của bộ vỏ đó.', SM)]
+      Paragraph('Hình trong file chụp từ <b>so-do-mach.html</b> cùng thư mục. Firmware: DB-Robot (dbrobot.vn), miễn phí. Vỏ: Droid-E3D Cyberbrick Edition (MakerWorld).', SM)]
 
 doc.build(S)
 print('OK', OUT)
