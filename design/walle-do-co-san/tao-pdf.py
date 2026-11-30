@@ -205,7 +205,7 @@ def pair(i):
     return t
 S += [Paragraph('8 · 28 bước hàn (hình 3D)', H1),
       Paragraph('Mỗi bước 2 hình chụp từ mô hình 3D <b>han-pcb-3d.html</b> (mở bằng trình duyệt để xoay, phóng to). '
-                'Đồ của bước đang làm tô cam nhẹ và có nhãn: nhãn đen = chân module, nhãn cam = lỗ trên tấm. '
+                'Đồ của bước đang làm có nhãn: nhãn đen = chân module, nhãn cam = lỗ trên tấm. '
                 'Hình "mặt dưới" là tấm đã lật ngang như khi cầm hàn: <b>cột 1 nằm bên phải</b>. Hàn tới đâu kiểm tra tới đó; mỗi lần hàn thêm thì rút USB, tắt công tắc.', P)]
 group = None
 for i, (g, t, h) in enumerate(STEPS):

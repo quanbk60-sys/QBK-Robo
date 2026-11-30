@@ -56,7 +56,7 @@ body.shot .side{display:none} body.shot .app{grid-template-columns:1fr} body.sho
     <h2 id="sTitle"></h2>
     <div class="stxt" id="sText"></div>
     <div class="nav"><button id="prev">← Bước trước</button><button id="next" class="pri">Bước sau →</button></div>
-    <p class="hint">Gọi lỗ theo cột-hàng (5E = cột 5 hàng E). Tấm đặt như ảnh: hàng A phía mình, cột 1 bên trái. Hình "mặt dưới" là tấm đã lật ngang: cột 1 nằm bên phải. Đồ của bước đang xem tô cam nhẹ và có nhãn; nhãn đen = chân module, nhãn cam = lỗ trên tấm. Kéo để xoay, chụm 2 ngón để phóng to.</p>
+    <p class="hint">Gọi lỗ theo cột-hàng (5E = cột 5 hàng E). Tấm đặt như ảnh: hàng A phía mình, cột 1 bên trái. Hình "mặt dưới" là tấm đã lật ngang: cột 1 nằm bên phải. Đồ của bước đang xem có nhãn; nhãn đen = chân module, nhãn cam = lỗ trên tấm. Kéo để xoay, chụm 2 ngón để phóng to.</p>
   </aside>
 </div>
 <script type="module">
@@ -410,7 +410,7 @@ function go(i,v){cur=i;if(v)vw=v;const st=S[i];const V0=vw==='A'?st.A:st.B;const
     if(i===0&&it.until!=null) vis=false;
     if(flip){ if(it.off) vis=false; if(it.board&&it.board.userData.name!==flip) vis=false; if(it.obj===T1&&flip!=='T1')vis=false; if(it.obj===T2&&flip!=='T2')vis=false; }
     it.obj.visible=vis; const isNew=!isFinal(i)&&it.step===i&&!(it.obj===T1||it.obj===T2);
-    if(it.obj!==T1&&it.obj!==T2) setHi(it.obj,isNew);
+    if(it.obj!==T1&&it.obj!==T2) setHi(it.obj,false);
     for(const c of it.chips) c.visible=vis&&isNew;
   }
   scene.updateMatrixWorld(true);
