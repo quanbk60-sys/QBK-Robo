@@ -41,6 +41,7 @@ th{font:600 12px var(--f-body);letter-spacing:.06em;text-transform:uppercase;col
 tr:last-child td{border-bottom:0}
 .m{font-family:var(--f-mono);font-size:13px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .sw{display:inline-block;width:22px;height:8px;border-radius:4px;margin-right:7px;vertical-align:1px;border:1px solid rgba(0,0,0,.35)}
+.chg{color:var(--accent);font-weight:700}
 .note{border-left:3px solid var(--accent);background:var(--surface);padding:12px 14px;border-radius:0 8px 8px 0;max-width:80ch}
 .note.warn{border-left-color:var(--warn)}
 .note b{color:var(--accent)} .note.warn b{color:var(--warn)}
@@ -53,69 +54,80 @@ code{font-family:var(--f-mono);font-size:13.5px;background:var(--surface-2);bord
 
 <div class="wrap">
 <header class="top">
-  <div class="eyebrow">Đồ có sẵn + 5 servo · firmware DB-Wall-E Custom GPIO · bỏ camera</div>
+  <div class="eyebrow">Đồ có sẵn + 5 servo · firmware DB-Wall-E Custom GPIO · hàn dây, không Dupont</div>
   <h1>QBK-Robo Wall-E · sơ đồ mạch</h1>
-  <p>Chỉ dùng đồ anh đang có, cộng 5 servo mua thêm: 2 servo 360° kéo 2 dải xích, 2 servo 180° cho 2 tay, 1 servo 180° cho đầu gật lên xuống. Chạy firmware miễn phí "DB-WALL-E Robot Big Custom GPIO" của dbrobot.vn, tự chọn chân sau khi nạp. Bỏ camera, SHT31, 2 motor N20 và MX1508. Board 20 chân của shop, cắm theo chữ in cạnh chân.</p>
-  <nav class="toc"><a href="#day">01 Nối dây</a><a href="#nguon">02 Nguồn</a><a href="#chan">03 Bảng chân</a><a href="#cauhinh">04 Cấu hình firmware</a><a href="#buoc">05 Các bước</a></nav>
+  <p>Chân theo đúng bản đồ mặc định của firmware DB-WALL-E Robot Big Custom GPIO, chỉ đổi 4 ô trên trang cấu hình. Board ESP32 hàn cố định lên nửa tấm PCB (nạp lại vẫn qua USB). Ampli, 5 cụm chân cắm servo, thanh nguồn nằm trên PCB. Màn, mic, TOF050C, nút chạm hàn dây đỏ/đen xuống PCB. Bỏ camera, MX1508, N20, SHT31.</p>
+  <nav class="toc"><a href="#day">01 Nối dây</a><a href="#pcb">02 Bố trí PCB</a><a href="#nguon">03 Nguồn</a><a href="#chan">04 Bảng chân</a><a href="#cauhinh">05 Trang cấu hình</a><a href="#buoc">06 Thứ tự hàn</a></nav>
 </header>
 
 <section id="day">
   <h2><span class="n">01</span>Sơ đồ nối dây</h2>
-  <p class="lead">Dây tín hiệu vẽ thành đường màu. Chân nguồn ghi nhãn: 3V3 (chân 3V3 của board), 5V (sau công tắc), GND. Mọi GND nối chung.</p>
+  <p class="lead">Đường màu chỉ để phân biệt trên hình. Dây thật của anh chỉ có đỏ/đen: dùng <b>đỏ cho 3V3 và 5V</b>, <b>đen cho GND</b>, tín hiệu dùng màu nào cũng được nhưng <b>dán băng keo giấy ghi số chân ở 2 đầu dây</b>.</p>
   <div class="fig"><svg id="figWire" role="img" aria-label="Sơ đồ nối dây"></svg></div>
-  <div class="note warn"><b>Tháo cáp camera ra khỏi board.</b> Bản này dùng lại các chân 4–18 vốn nối vào khe camera. Để camera cắm trên board thì mic, loa, màn sẽ chạy sai.</div>
-  <div class="note"><b>Board chỉ có 1 chân 3V3, 1 chân 5V, 1 chân GND.</b> Các dây cùng loại hàn chụm thành 1 dây rồi mới cắm Dupont vào chân, hoặc hàn lên thanh nguồn trên tấm PCB lỗ. Chân 35, 36, 37 (có dấu * trên board) là của bộ nhớ PSRAM, không cắm gì. Chân 0 và 20 để trống, không nối servo vì lúc bật nguồn chúng lên mức cao làm servo giật.</div>
+  <div class="note warn"><b>Camera tháo ra, không lắp lại.</b> Chân 4–18 vốn của camera nay dùng cho mic, loa, màn, TOF. Chân 35, 36, 37 (dấu * trên board) là của PSRAM, không hàn gì vào. Chân 0 (BOOT), 19, 20 (USB) để trống.</div>
+</section>
+
+<section id="pcb">
+  <h2><span class="n">02</span>Bố trí trên nửa tấm PCB</h2>
+  <p class="lead">Bẻ tấm PCB theo đường chia đôi có sẵn, dùng 1 nửa. Nhìn từ mặt trên (mặt có linh kiện). Dây hàn đi ở mặt dưới.</p>
+  <div class="fig"><svg id="figPcb" viewBox="0 0 1180 620" width="1180" height="620" role="img" aria-label="Bố trí PCB"></svg></div>
+  <ol class="steps">
+    <li><b>Board:</b> hàn 2 thanh header đực 20 chân vào board (nhựa đen ở mặt dưới board), cắm board xuống giữa PCB, hàn chân ở mặt dưới PCB. Phía trước 2 cổng USB để trống, không đặt linh kiện cao, để còn cắm cáp nạp.</li>
+    <li><b>Nối chân:</b> mỗi chân board dùng tới, ở mặt dưới PCB kéo 1 giọt thiếc sang lỗ kế bên, hoặc hàn dây thẳng vào chân đó rồi đi dây tới chỗ cần.</li>
+    <li><b>Ampli</b> hàn lên PCB cạnh hàng chân trái của board (gần chân 7, 15, 16). Cọc vít xanh hàn vào lỗ + − của ampli.</li>
+    <li><b>5 cụm header 3 chân</b> cho servo xếp ở mép phải: hàng ngoài nối GND (dây nâu servo), hàng giữa nối 5V (dây đỏ), hàng trong là tín hiệu (dây cam).</li>
+    <li><b>Thanh 5V và GND</b>: tuốt vỏ 1 đoạn dây, hàn dọc 2 hàng lỗ ở mép dưới PCB. <b>Thanh 3V3</b>: đoạn ngắn cạnh chân 3V3 của board.</li>
+  </ol>
 </section>
 
 <section id="nguon">
-  <h2><span class="n">02</span>Nguồn</h2>
-  <p class="lead">Mạch sạc V713 vừa sạc pin vừa tăng áp ra 5V. Công tắc trượt đặt sau ngõ ra 5V, tắt là ngắt cả robot. 5 servo, ampli và board cùng ăn thanh 5V này, giống sơ đồ 1 của DB-Wall-E.</p>
+  <h2><span class="n">03</span>Nguồn</h2>
+  <p class="lead">Mạch sạc V713 vừa sạc pin vừa tăng áp ra 5V. Công tắc trượt nằm sau ngõ ra 5V. Board, ampli, 5 servo cùng ăn thanh 5V.</p>
   <div class="fig"><svg id="figPower" viewBox="0 0 1180 400" width="1180" height="400" role="img" aria-label="Sơ đồ nguồn"></svg></div>
-  <div class="note warn"><b>Trước khi hàn pin:</b> cắm sạc USB-C vào V713, đo 2 chấm "5V + −" ở cạnh trái bằng VOM phải ra khoảng 5V. Đúng thì 2 chấm "+ −" ở mép trên là chỗ hàn pin. Hàn pin đúng cực: dây đỏ vào +, đen vào −.</div>
-  <div class="note warn"><b>5 servo ăn chung nguồn với board.</b> Lúc 5 servo cùng giật, dòng có thể lên 2–3 A. Nếu robot tự khởi động lại hoặc màn chớp tắt khi servo chạy, là mạch V713 hoặc công tắc trượt không gánh nổi. Khi đó mới cần mua mạch tăng áp 5V 3A riêng cho servo. Tụ 470 µF đặt sát chỗ chia dây đỏ của 5 servo giúp đỡ sụt áp.</div>
-  <div class="note"><b>Đèn Edison: 2 bóng nối tiếp, không cần trở.</b> Dây + của bóng 1 vào 5V, dây − của bóng 1 nối dây + của bóng 2, dây − của bóng 2 vào GND. Mỗi bóng chịu khoảng 2,5 V nên bóng 3V không cháy, chỉ sáng dịu hơn. Thử trước bằng 2 pin tiểu (3V): bóng sáng rõ là loại 3V, nối tiếp như trên. Bóng chỉ le lói ở 3V là loại 5V, khi đó nối thẳng từng bóng vào 5V. Bóng thứ 3 để dự phòng.</div>
+  <div class="note warn"><b>Đế 2 pin của anh nối tiếp hay song song?</b> V713 chỉ chịu <b>1 cell 3,7V</b>. Lắp 2 pin vào đế, đo 2 dây đỏ–đen: ra khoảng <b>3,7–4,2V là song song</b>, dùng được. Ra <b>7,4–8,4V là nối tiếp, không được hàn vào V713</b>: khi đó dùng 1 pin, hoặc báo em để chỉ cách đổi dây đế sang song song.</div>
+  <div class="note warn"><b>Trước khi hàn pin:</b> cắm sạc USB-C vào V713, đo 2 chấm "5V + −" cạnh trái phải ra khoảng 5V. Đúng thì 2 chấm "+ −" mép trên là chỗ hàn pin.</div>
+  <div class="note"><b>Tụ 470 µF và trở 100k không thấy trong ảnh.</b> Không bắt buộc: thiếu tụ thì robot vẫn chạy, chỉ dễ khởi động lại khi 5 servo cùng giật; thiếu 2 trở thì để ô đo pin "không lắp", robot không báo % pin. Mua được thì thêm vào đúng chỗ trên hình.</div>
+  <div class="note"><b>Loa:</b> cắt bỏ đầu cắm trắng, tuốt 5 mm dây, đỏ vào cọc <b>+</b>, đen vào cọc <b>−</b> của ampli, vặn vít chặt. <b>Đèn Edison:</b> 2 bóng nối tiếp giữa 5V và GND như cũ, bóng thứ 3 dự phòng.</div>
 </section>
 
 <section id="chan">
-  <h2><span class="n">03</span>Bảng chân</h2>
-  <p class="lead">Servo giữ đúng chân của sơ đồ 1 (1, 2, 42, 41, 40). Mic và ampli dùng bộ chân quen thuộc của Xiaozhi (4, 5, 6, 7, 15, 16). Màn dùng 6 chân liền nhau 9–14, cắm theo đúng thứ tự chân trên màn.</p>
+  <h2><span class="n">04</span>Bảng chân</h2>
+  <p class="lead">Chữ cam là chỗ khác với bản đồ mặc định của firmware, phải đổi trên trang cấu hình.</p>
   <div class="tbl"><table>
     <thead><tr><th>Module</th><th>Chân module</th><th>Nối tới</th><th>Dây</th></tr></thead>
     <tbody id="pinRows"></tbody>
   </table></div>
-  <div class="tbl"><table>
-    <thead><tr><th>Chân</th><th>Servo</th><th>Loại</th><th>Ghi chú</th></tr></thead>
-    <tbody id="servoRows"></tbody>
-  </table></div>
-  <div class="note"><b>Dây servo 3 màu:</b> nâu (hoặc đen) = GND, đỏ = 5V, cam (hoặc vàng) = tín hiệu vào chân GPIO. 5 dây đỏ hàn chụm vào thanh 5V, 5 dây nâu hàn chụm vào GND, 5 dây cam cắm riêng vào 5 chân GPIO.</div>
 </section>
 
 <section id="cauhinh">
-  <h2><span class="n">04</span>Điền vào trang cấu hình firmware</h2>
-  <p class="lead">Nạp firmware xong, robot phát wifi riêng. Điện thoại vào wifi đó, mở trình duyệt gõ <code>192.168.4.1:8080</code>, điền theo bảng dưới, bấm lưu rồi khởi động lại. Tên mục trên trang có thể ghi khác một chút, anh chọn theo ý nghĩa.</p>
+  <h2><span class="n">05</span>Trang cấu hình (IP:8080)</h2>
+  <p class="lead">Robot đã vào wifi nhà: mở <code>IP-của-robot:8080</code> (xem IP trong app modem). Chỉ đổi 4 ô dưới đây, còn lại để nguyên mặc định.</p>
   <div class="tbl"><table>
-    <thead><tr><th>Nhóm</th><th>Mục</th><th>Chọn / điền</th></tr></thead>
+    <thead><tr><th>Mục trên trang</th><th>Mặc định</th><th>Đổi thành</th></tr></thead>
     <tbody id="cfgRows"></tbody>
   </table></div>
-  <div class="note"><b>Màn lên nhưng màu sai hoặc lệch mép:</b> đổi các tùy chọn đảo màu, thứ tự màu RGB/BGR, xoay màn trong trang cấu hình (nếu trang có), lưu và thử lại. <b>% pin lệch:</b> firmware tính theo biến trở 104 có chỉnh, anh dùng 2 trở 100k cố định nên con số có thể lệch. Muốn đúng thì sau này mua 1 biến trở 104 thay vào.</div>
+  <div class="note"><b>Thứ tự bấm:</b> đổi siêu âm và WS2812 về "không lắp", chọn chân chạm 21 → bấm <b>Chỉ lưu</b> → lúc này ô "Chân đo áp" mới hiện GPIO 11, chọn 11 → chọn chip màn ST7735 128×160 → bấm <b>LƯU &amp; KHỞI ĐỘNG LẠI</b>.</div>
+  <div class="note warn"><b>Cảm biến khoảng cách:</b> trang ghi VL53L0X, TOF050C của anh là VL6180X. Mô tả firmware có nhắc VL6180X nên có thể vẫn đo được. Không đo được thì robot vẫn chạy, chỉ mất tự tránh vật cản.</div>
 </section>
 
 <section id="buoc">
-  <h2><span class="n">05</span>Các bước</h2>
+  <h2><span class="n">06</span>Thứ tự hàn</h2>
   <ol class="steps">
-    <li><b>Thử board trần.</b> Chưa cắm gì, tháo camera. Cắm board vào máy tính bằng cổng COM, mở <code>dbrobot.vn/firmware.html</code> bằng Chrome hoặc Edge, chọn bản "DB-WALL-E Robot Big Custom GPIO", bấm Kết nối &amp; Cài firmware.</li>
-    <li><b>Mở trang cấu hình.</b> Vào wifi robot, gõ <code>192.168.4.1:8080</code>, chụp màn hình trang gửi em xem trước khi điền.</li>
-    <li><b>Nối từng nhóm, thử từng nhóm.</b> Màn trước (thấy hình là đúng), rồi mic + ampli + loa (nói chuyện được), rồi TOF050C và nút chạm, sau cùng mới cắm servo. Mỗi lần cắm thêm thì rút USB, tắt công tắc.</li>
-    <li><b>Nguồn pin.</b> Đo V713 như mục 02, hàn 2 pin 18650 song song vào mép trên, công tắc trượt sau ngõ ra 5V, rồi mới nối thanh 5V vào chân 5V của board.</li>
-    <li><b>Lắp vào vỏ.</b> Servo 360° gắn bánh dẫn xích. Servo tay và đầu chỉnh về giữa (90°) trước khi bắt ốc cần servo.</li>
+    <li><b>Hàn header</b> vào board ESP32 (2 thanh 20 chân), TOF050C, ampli, mic. Màn dùng hàng chân cong.</li>
+    <li><b>Board xuống PCB</b>, cắm USB thử: đèn ON sáng, vào được trang cấu hình là chưa hỏng gì.</li>
+    <li><b>Màn</b> (6 dây tín hiệu + 3V3 + GND). Cắm USB: màn lên hình.</li>
+    <li><b>Ampli + loa + mic.</b> Cắm USB: nói chuyện được với robot.</li>
+    <li><b>TOF050C, nút chạm</b>, rồi đổi 4 ô trên trang cấu hình.</li>
+    <li><b>Nguồn</b>: đo V713, kiểm tra đế pin, hàn pin, công tắc, tụ, cầu chia.</li>
+    <li><b>5 servo</b> (khi về): cắm vào 5 cụm header, dây nâu ra mép ngoài.</li>
   </ol>
-  <div class="note warn"><b>Nạp code bằng máy tính thì tắt công tắc nguồn pin.</b> Không cấp cùng lúc 5V từ pin và từ cổng USB. Nếu cấp 5V vào chân 5V mà board không sáng đèn ON, xem mặt board gần 2 cổng USB-C có cặp chấm hàn ghi "IN-OUT" không, hàn nối lại (sơ đồ của shop heybot có ghi bước này).</div>
+  <div class="note warn"><b>Mỗi lần hàn thêm:</b> rút USB và gạt công tắc tắt. Không cấp cùng lúc 5V từ pin và từ USB.</div>
 </section>
 </div>
 
 <script>
 const WC={red:'#d83a2e',orange:'#f08a24',black:'#2a2a2a',yellow:'#e9bd12',green:'#2fa84f',purple:'#8a4fd0',blue:'#2f6fdc',brown:'#8a5a2b',white:'#e9e9e9',grey:'#8a8f96',pink:'#e04d8f',teal:'#169c94'};
-const CN={red:'Đỏ',orange:'Cam',black:'Đen',yellow:'Vàng',green:'Xanh lá',purple:'Tím',blue:'Xanh dương',brown:'Nâu',white:'Trắng',grey:'Xám',pink:'Hồng',teal:'Xanh ngọc'};
+const CN={red:'Đỏ',orange:'Đỏ (3V3)',black:'Đen',yellow:'tín hiệu',green:'tín hiệu',purple:'tín hiệu',blue:'tín hiệu',brown:'Đen',white:'tín hiệu',grey:'—',pink:'tín hiệu',teal:'tín hiệu'};
 const NS='http://www.w3.org/2000/svg';
 const el=(p,tag,a={},txt)=>{const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);if(txt!==undefined)e.textContent=txt;p.appendChild(e);return e;};
 const T=(p,x,y,s,o={})=>el(p,'text',{x,y,'font-family':o.mono?'JetBrains Mono, monospace':'Be Vietnam Pro, sans-serif','font-size':o.fs||12,'font-weight':o.fw||500,fill:o.fill||'var(--ink)','text-anchor':o.a||'start','dominant-baseline':'middle'},s);
@@ -125,18 +137,15 @@ const R=(p,x,y,w,h,o={})=>el(p,'rect',{x,y,width:w,height:h,rx:o.rx??5,fill:o.fi
 const J1=['3V3','RST','4','5','6','7','15','16','17','18','8','3','46','9','10','11','12','13','14','5V'];
 const J3=['TX','RX','1','2','42','41','40','39','38','37','36','35','0','45','48','47','21','20','19','G'];
 const PSRAM=new Set(['35','36','37']);
-// module: side, title, color, pins [name, target, color]   target: 'J1:x' 'J3:x' hoặc nhãn nguồn
 const MODS=[
- {side:'L',t:'Mic INMP441 (nắp trên)',c:'#141518',pins:[['WS','J1:4','blue'],['SCK','J1:5','blue'],['SD','J1:6','blue'],['L/R','GND'],['VDD','3V3'],['GND','GND']]},
- {side:'L',t:'Ampli MAX98357A (ngực)',c:'#4b2a8a',pins:[['DIN','J1:7','teal'],['BCLK','J1:15','teal'],['LRC','J1:16','teal'],['VIN (tụ 470µF)','5V'],['GND','GND']]},
- {side:'L',t:'Nút chạm TTP223 (nắp trên)',c:'#c42a2e',pins:[['I/O','J1:17','white'],['VCC','3V3'],['GND','GND']]},
- {side:'L',t:'Đo pin (cầu chia 100k/100k)',c:'#c8a066',pins:[['đầu trên','pin +'],['điểm giữa','J1:8','pink'],['đầu dưới','GND']]},
- {side:'L',t:'Màn TFT 1.8" ST7735 (ngực)',c:'#b8262b',pins:[['GND','GND'],['VDD','3V3'],['SCL','J1:9','purple'],['SDA','J1:10','purple'],['RST','J1:11','purple'],['DC','J1:12','purple'],['CS','J1:13','purple'],['BLK','J1:14','purple']]},
- {side:'L',t:'Nguồn vào board',c:'#d83a2e',pins:[['5V','J1:5V','red']]},
- {side:'R',t:'5 servo (tín hiệu)',c:'#0f6b5e',pins:[['Bánh trái 360°','J3:1','orange'],['Bánh phải 360°','J3:2','orange'],['Tay trái 180°','J3:42','orange'],['Tay phải 180°','J3:41','orange'],['Đầu gật 180°','J3:40','orange'],['5 dây đỏ','5V'],['5 dây nâu','GND']]},
- {side:'R',t:'TOF050C (mặt trước)',c:'#1d3f8a',pins:[['SCL','J3:39','green'],['SDA','J3:38','yellow'],['VIN','3V3'],['GND','GND'],['INT · SHUT','để trống']]},
- {side:'R',t:'2 đèn Edison nối tiếp (lưng)',c:'#7a5a1e',pins:[['+ bóng 1','5V'],['− bóng 1, + bóng 2','nối nhau'],['− bóng 2','GND']]},
- {side:'R',t:'GND chung',c:'#2a2a2a',pins:[['GND','J3:G','black']]},
+ {side:'L',t:'Mic INMP441 (dưới nắp trên)',c:'#141518',pins:[['WS','J1:4','blue'],['SCK','J1:5','blue'],['SD','J1:6','blue'],['L/R','GND'],['VDD','3V3'],['GND','GND']]},
+ {side:'L',t:'Ampli MAX98357A (trên PCB)',c:'#1d3a8a',pins:[['DIN','J1:7','teal'],['BCLK','J1:15','teal'],['LRC','J1:16','teal'],['Vin','5V'],['GND','GND'],['+ − cọc vít','loa']]},
+ {side:'L',t:'TOF050C VL6180X (mắt trái)',c:'#131416',pins:[['SDA','J1:17','yellow'],['SCL','J1:3','green'],['VIN','3V3'],['GND','GND']]},
+ {side:'L',t:'Màn 1.8" ST7735 (mặt trước)',c:'#1d3f8a',pins:[['SCL','J1:9','purple'],['SDA','J1:10','purple'],['DC','J1:8','purple'],['RST','J1:18','purple'],['CS','J1:14','purple'],['BLK','J1:13','purple'],['VDD','3V3'],['GND','GND']]},
+ {side:'L',t:'Đo pin (2 trở 100k)',c:'#c8a066',pins:[['điểm giữa','J1:11','pink'],['trên / dưới','pin+ / GND']]},
+ {side:'R',t:'5 servo (cụm header trên PCB)',c:'#0f6b5e',pins:[['Bánh trái 360°','J3:1','orange'],['Bánh phải 360°','J3:2','orange'],['Tay trái 180°','J3:42','orange'],['Tay phải 180°','J3:41','orange'],['Cổ / đầu gật','J1:12','orange'],['dây đỏ ×5','5V'],['dây nâu ×5','GND']]},
+ {side:'R',t:'Nút chạm TTP223 (nắp trên)',c:'#c42a2e',pins:[['I/O','J3:21','white'],['VCC','3V3'],['GND','GND']]},
+ {side:'R',t:'Nguồn vào board',c:'#d83a2e',pins:[['5V','J1:5V','red'],['GND','J3:G','black']]},
 ];
 const USED=new Set(MODS.flatMap(m=>m.pins.filter(p=>p[1].startsWith('J')).map(p=>p[1])));
 (function(){
@@ -147,20 +156,18 @@ const USED=new Set(MODS.flatMap(m=>m.pins.filter(p=>p[1].startsWith('J')).map(p=
   R(s,EX0+70,top-28,100,70,{fill:'#c9cdd2',stroke:'#9aa0a6'}); T(s,(EX0+EX1)/2,top-6,'ESP32-S3',{fs:12,fw:700,a:'middle',fill:'#2b2f35'}); T(s,(EX0+EX1)/2,top+10,'N16R8',{fs:10.5,a:'middle',fill:'#2b2f35'});
   T(s,(EX0+EX1)/2,top+espH-62,'USB  ·  COM',{fs:11,a:'middle',fill:'#bbb',mono:true});
   T(s,(EX0+EX1)/2,top+espH-48,'nạp firmware qua cổng COM',{fs:10,a:'middle',fill:'#999'});
-  const py=i=>top+60+i*PITCH;
-  const pinPos={};
+  const py=i=>top+60+i*PITCH, pinPos={};
   const isPower=n=>n==='3V3'||n==='5V'||n==='G'||n==='RST';
   const pinFill=(side,n)=>USED.has(side+':'+n)||isPower(n)?'#f2f2f2':PSRAM.has(n)?'#5a6068':'#8d939a';
   const note=(side,n)=>PSRAM.has(n)?'PSRAM':(USED.has(side+':'+n)||isPower(n)||n==='TX'||n==='RX')?'':'trống';
-  J1.forEach((n,i)=>{ const y=py(i), x=EX0; pinPos['J1:'+n]={x,y,side:'L'}; el(s,'circle',{cx:x,cy:y,r:5.5,fill:'#e2c36a',stroke:'#8a6a1a'}); T(s,x+12,y,n==='RST'?'EN':n,{fs:11,mono:true,fill:pinFill('J1',n),fw:700}); const nt=note('J1',n); if(nt) T(s,x+44,y,nt,{fs:10,fill:'#8d939a'}); });
-  J3.forEach((n,i)=>{ const y=py(i), x=EX1; pinPos['J3:'+n]={x,y,side:'R'}; el(s,'circle',{cx:x,cy:y,r:5.5,fill:'#e2c36a',stroke:'#8a6a1a'}); T(s,x-12,y,n==='G'?'GND':n,{fs:11,mono:true,fill:pinFill('J3',n),fw:700,a:'end'}); const nt=note('J3',n); if(nt) T(s,x-44,y,nt,{fs:10,fill:'#8d939a',a:'end'}); });
+  J1.forEach((n,i)=>{ const y=py(i), x=EX0; pinPos['J1:'+n]={x,y}; el(s,'circle',{cx:x,cy:y,r:5.5,fill:'#e2c36a',stroke:'#8a6a1a'}); T(s,x+12,y,n==='RST'?'EN':n,{fs:11,mono:true,fill:pinFill('J1',n),fw:700}); const nt=note('J1',n); if(nt) T(s,x+44,y,nt,{fs:10,fill:'#8d939a'}); });
+  J3.forEach((n,i)=>{ const y=py(i), x=EX1; pinPos['J3:'+n]={x,y}; el(s,'circle',{cx:x,cy:y,r:5.5,fill:'#e2c36a',stroke:'#8a6a1a'}); T(s,x-12,y,n==='G'?'GND':n,{fs:11,mono:true,fill:pinFill('J3',n),fw:700,a:'end'}); const nt=note('J3',n); if(nt) T(s,x-44,y,nt,{fs:10,fill:'#8d939a',a:'end'}); });
   T(s,EX0-4,top-50,'J1',{fs:12,fw:700,mono:true,a:'middle'}); T(s,EX1+4,top-50,'J3',{fs:12,fw:700,mono:true,a:'middle'});
   T(s,(EX0+EX1)/2,top+espH+16,'chữ trắng = chân dùng · chữ xám = trống',{fs:11,a:'middle',fill:'var(--muted)'});
-  T(s,(EX0+EX1)/2,top+espH+33,'35, 36, 37 = PSRAM, không cắm · đã tháo camera',{fs:11,a:'middle',fill:'var(--muted)'});
-  const badge=(x,y,txt,right)=>{ const col={'3V3':'#f08a24','5V':'#d83a2e','GND':'#2a2a2a','pin +':'#6b4a1a'}[txt]; const w=Math.max(38,txt.length*6.6+14);
+  T(s,(EX0+EX1)/2,top+espH+33,'35, 36, 37 = PSRAM, không hàn · đã tháo camera',{fs:11,a:'middle',fill:'var(--muted)'});
+  const badge=(x,y,txt,right)=>{ const col={'3V3':'#f08a24','5V':'#d83a2e','GND':'#2a2a2a','pin+ / GND':'#6b4a1a','loa':'#555'}[txt]; const w=Math.max(38,txt.length*6.6+14);
     const bx=right?x+10:x-10-w; R(s,bx,y-9,w,18,{fill:col||'var(--surface-2)',stroke:col||'var(--cardline)',rx:9,sw:1}); T(s,bx+w/2,y,txt,{fs:10.5,fw:700,a:'middle',mono:!!col,fill:col?'#fff':'var(--ink)'}); };
-  const wires=[];
-  let yL=top-50, yR=top-50;
+  const wires=[]; let yL=top-50, yR=top-50;
   for(const m of MODS){ const left=m.side==='L'; const x=left?LX:RX; let y=left?yL:yR; const h=34+m.pins.length*20;
     R(s,x,y,MW,h,{fill:'var(--card)'}); R(s,x,y,MW,22,{fill:m.c,stroke:m.c}); T(s,x+10,y+11,m.t,{fs:11.5,fw:700,fill:'#fff'});
     m.pins.forEach((p,i)=>{ const yy=y+38+i*20; const px=left?x+MW:x;
@@ -168,35 +175,76 @@ const USED=new Set(MODS.flatMap(m=>m.pins.filter(p=>p[1].startsWith('J')).map(p=
       else { T(s,left?x+10:x+MW-10,yy,p[0],{fs:11,mono:true,a:left?'start':'end',fw:700}); badge(left?x+MW-4:x+4,yy,p[1],!left); } });
     if(left) yL+=h+16; else yR+=h+16; }
   H=Math.max(H,yL,yR)+30; s.setAttribute('viewBox',`0 0 ${W} ${H}`); s.setAttribute('width',W); s.setAttribute('height',H);
-  // Kênh dọc: dây có chân đích càng thấp thì kênh càng gần board, để đoạn ngang vào chân không cắt kênh khác
   const g=el(s,'g',{}); s.insertBefore(g,s.firstChild);
+  // dây sang cột đối diện (servo cổ → J1:12) đi vòng phía trên board
   for(const side of [true,false]){
     const ws=wires.filter(w=>w.left===side && pinPos[w.t]);
-    const order=[...ws].sort((a,b)=>pinPos[a.t].y-pinPos[b.t].y);
+    const same=ws.filter(w=>w.t.startsWith(side?'J1':'J3')), cross=ws.filter(w=>!w.t.startsWith(side?'J1':'J3'));
+    const order=[...same].sort((a,b)=>pinPos[a.t].y-pinPos[b.t].y);
     const n=order.length, x0=side?LX+MW+22:RX-22, x1=side?EX0-30:EX1+30, step=n>1?(x1-x0)/(n-1):0;
     order.forEach((w,i)=>{ const tp=pinPos[w.t]; const ch=x0+step*(n-1-i);
       const d=`M${w.x} ${w.y} H${ch} V${tp.y} H${tp.x}`;
       el(g,'path',{d,fill:'none',stroke:'#1b2128','stroke-width':4.2,'stroke-linejoin':'round',opacity:.55});
       el(g,'path',{d,fill:'none',stroke:WC[w.c],'stroke-width':2.4,'stroke-linejoin':'round'}); });
+    cross.forEach((w,k)=>{ const tp=pinPos[w.t]; const yTop=top-62-k*10; const chOut=side?x0-8:x0+8; const chIn=side?EX1+16:EX0-16;
+      const d=`M${w.x} ${w.y} H${chOut} V${yTop} H${chIn} V${tp.y} H${tp.x}`;
+      el(g,'path',{d,fill:'none',stroke:'#1b2128','stroke-width':4.2,'stroke-linejoin':'round',opacity:.55});
+      el(g,'path',{d,fill:'none',stroke:WC[w.c],'stroke-width':2.4,'stroke-linejoin':'round','stroke-dasharray':'7 4'}); });
   }
 })();
 
-/* ---------- 02 Nguồn ---------- */
+/* ---------- 02 Bố trí PCB ---------- */
+(function(){
+  const s=document.getElementById('figPcb');
+  const P0={x:170,y:40,w:840,h:540};
+  R(s,P0.x,P0.y,P0.w,P0.h,{fill:'#1f7a3d',stroke:'#14532a',rx:8,sw:2});
+  const dots=el(s,'g',{opacity:.55}); for(let x=P0.x+14;x<P0.x+P0.w-6;x+=20)for(let y=P0.y+14;y<P0.y+P0.h-6;y+=20) el(dots,'circle',{cx:x,cy:y,r:3.2,fill:'#cfd3d6'});
+  T(s,P0.x+P0.w/2,P0.y-18,'nửa tấm PCB · nhìn mặt trên',{fs:13,fw:700,a:'middle'});
+  // board
+  const B={x:330,y:110,w:300,h:360};
+  R(s,B.x,B.y,B.w,B.h,{fill:'#16181c',stroke:'#000',rx:8});
+  R(s,B.x+90,B.y+20,120,110,{fill:'#c9cdd2',stroke:'#9aa0a6'}); T(s,B.x+150,B.y+75,'ESP32-S3',{fs:13,fw:700,a:'middle',fill:'#2b2f35'});
+  for(const [dx,lab] of [[60,'COM'],[200,'USB']]){R(s,B.x+dx,B.y+B.h-6,44,26,{fill:'#c8ccd0',stroke:'#888',rx:6});T(s,B.x+dx+22,B.y+B.h+32,lab,{fs:11,a:'middle',fill:'#fff',mono:true,fw:700});}
+  J1.forEach((n,i)=>{const y=B.y+30+i*16.2; el(s,'circle',{cx:B.x+16,cy:y,r:4,fill:'#e2c36a'}); T(s,B.x+26,y,n==='RST'?'EN':n,{fs:9.5,mono:true,fw:700,fill:USED.has('J1:'+n)||n==='3V3'||n==='5V'?'#fff':'#777'});});
+  J3.forEach((n,i)=>{const y=B.y+30+i*16.2; el(s,'circle',{cx:B.x+B.w-16,cy:y,r:4,fill:'#e2c36a'}); T(s,B.x+B.w-26,y,n==='G'?'GND':n,{fs:9.5,mono:true,fw:700,a:'end',fill:USED.has('J3:'+n)||n==='G'?'#fff':'#777'});});
+  // ampli
+  const A={x:200,y:200,w:100,h:110}; R(s,A.x,A.y,A.w,A.h,{fill:'#1d3a8a',stroke:'#0d1e4a'}); T(s,A.x+A.w/2,A.y+20,'MAX98357A',{fs:11,fw:700,a:'middle',fill:'#fff'});
+  ['LRC','BCLK','DIN','GAIN','SD','GND','Vin'].forEach((n,i)=>{const y=A.y+38+i*10;T(s,A.x+A.w-8,y,n,{fs:8.5,mono:true,a:'end',fill:'#dfe6ff'});});
+  R(s,A.x+12,A.y+A.h,46,28,{fill:'#2f74c8',stroke:'#1b4f8f',rx:3}); T(s,A.x+35,A.y+A.h+14,'+ −',{fs:12,fw:700,a:'middle',fill:'#fff'}); T(s,A.x+35,A.y+A.h+44,'cọc vít → loa',{fs:10.5,a:'middle',fill:'#fff'});
+  // servo headers
+  const SV=[['1','bánh trái'],['2','bánh phải'],['42','tay trái'],['41','tay phải'],['12','cổ']];
+  SV.forEach(([g,lab],i)=>{const y=150+i*62, x=700; for(let k=0;k<3;k++){R(s,x+k*22,y,20,20,{fill:'#111',stroke:'#000',rx:2});el(s,'circle',{cx:x+k*22+10,cy:y+10,r:3,fill:'#d8b44a'});}
+    T(s,x+90,y+3,'GPIO'+g,{fs:11,mono:true,fw:700,fill:'#fff'}); T(s,x+90,y+17,lab,{fs:10.5,fill:'#e6f5ea'});
+    T(s,x+10,y+33,'tín',{fs:9,a:'middle',fill:'#ffe2b0'}); T(s,x+32,y+33,'5V',{fs:9,a:'middle',fill:'#ffb4ad'}); T(s,x+54,y+33,'GND',{fs:9,a:'middle',fill:'#ddd'});});
+  T(s,780,128,'5 cụm header 3 chân · cắm cáp servo',{fs:11,fw:700,a:'middle',fill:'#fff'});
+  // rails
+  const rail=(y,col,lab)=>{el(s,'line',{x1:P0.x+30,y1:y,x2:P0.x+P0.w-30,y2:y,stroke:col,'stroke-width':6,'stroke-linecap':'round'});T(s,P0.x+P0.w-40,y-12,lab,{fs:11,fw:700,a:'end',fill:'#fff'});};
+  rail(P0.y+P0.h-58,'#d83a2e','thanh 5V'); rail(P0.y+P0.h-30,'#2a2a2a','thanh GND');
+  el(s,'line',{x1:B.x-16,y1:B.y+30,x2:B.x-16,y2:B.y+90,stroke:'#f08a24','stroke-width':6,'stroke-linecap':'round'}); T(s,B.x-24,B.y+60,'3V3',{fs:10.5,fw:700,a:'end',fill:'#fff'});
+  // cap + divider + pads cho dây đi xa
+  const cap=(x,y,lab)=>{el(s,'circle',{cx:x,cy:y,r:13,fill:'#1f2f6a',stroke:'#c9d2e6','stroke-width':2});T(s,x,y+26,lab,{fs:10,a:'middle',fill:'#fff'});};
+  cap(680,455,'tụ 470µF (servo)'); cap(250,375,'tụ 470µF');
+  for(const x of [236,252]){R(s,x,418,10,30,{fill:'#d7c49e',stroke:'#8a7a5a',rx:4});} T(s,249,462,'2 trở 100k → GPIO11',{fs:10,a:'middle',fill:'#fff'});
+  const pads=[[P0.x+20,70,'dây lên màn'],[P0.x+20,120,'dây lên mic'],[P0.x+20,160,'dây lên TOF'],[P0.x+P0.w-150,80,'dây lên nút chạm'],[P0.x+P0.w-150,100,'dây từ V713 / công tắc']];
+  pads.forEach(([x,y,t])=>T(s,x,y,'● '+t,{fs:10.5,fill:'#ffe8a8'}));
+})();
+
+/* ---------- 03 Nguồn ---------- */
 (function(){
   const s=document.getElementById('figPower');
   const defs=el(s,'defs'); const mk=el(defs,'marker',{id:'pa',viewBox:'0 0 10 10',refX:9,refY:5,markerWidth:7,markerHeight:7,orient:'auto'}); el(mk,'path',{d:'M0 0 L10 5 L0 10 z',fill:'var(--cardline)'});
   const B=(x,y,w,h,t,sub,c)=>{R(s,x,y,w,h,{fill:c||'var(--card)'});T(s,x+w/2,y+h/2-(sub?8:0),t,{fs:13,fw:700,a:'middle'});if(sub)T(s,x+w/2,y+h/2+10,sub,{fs:11,a:'middle',fill:'var(--muted)'});};
   const A=(d)=>el(s,'path',{d,fill:'none',stroke:'var(--cardline)','stroke-width':2.4,'marker-end':'url(#pa)'});
   const L=(x,y,t,o={})=>T(s,x,y,t,Object.assign({fs:10.5,fill:'var(--muted)'},o));
-  B(20,150,160,70,'2 × 18650','song song · 3,7–4,2 V');
+  B(20,150,160,70,'Đế 2 × 18650','SONG SONG · 3,7–4,2 V');
   B(260,150,180,70,'Mạch sạc V713','sạc USB-C + tăng áp 5V');
   B(500,150,160,70,'Công tắc trượt','của kit');
-  B(730,150,170,70,'Thanh 5V','trên PCB lỗ','var(--accent-soft)');
+  B(730,150,170,70,'Thanh 5V','trên PCB','var(--accent-soft)');
   B(960,16,200,50,'ESP32 · chân 5V','3V3 → màn, mic, TOF, chạm');
-  B(960,82,200,50,'Ampli MAX98357A','tụ 470 µF sát VIN');
-  B(960,148,200,64,'5 servo · dây đỏ','tụ 470 µF ở chỗ chia','var(--accent-soft)');
-  B(960,228,200,50,'2 đèn Edison','nối tiếp, không trở');
-  B(20,290,160,60,'Cầu chia 100k/100k','điểm giữa → GPIO8');
+  B(960,82,200,50,'Ampli MAX98357A','');
+  B(960,148,200,64,'5 servo · dây đỏ','tụ 470 µF ở thanh 5V','var(--accent-soft)');
+  B(960,228,200,50,'2 đèn Edison','nối tiếp');
+  B(20,290,160,60,'Cầu chia 100k/100k','điểm giữa → GPIO11');
   A('M180 185 L258 185'); L(219,172,'B+ / B−',{a:'middle'}); L(350,138,'chấm + − mép trên',{a:'middle'});
   A('M440 185 L498 185'); L(470,172,'5V ra',{a:'middle'}); L(350,234,'chấm 5V cạnh trái',{a:'middle'});
   A('M660 185 L728 185');
@@ -204,37 +252,27 @@ const USED=new Set(MODS.flatMap(m=>m.pins.filter(p=>p[1].startsWith('J')).map(p=
   A('M100 220 L100 288'); L(108,254,'pin +');
   T(s,590,320,'Mọi GND nối chung: pin −, V713 −, thanh GND, board, servo, module',{fs:12,fw:700,a:'middle',fill:'var(--warn)'});
   T(s,590,344,'Nạp firmware bằng máy tính thì gạt công tắc TẮT',{fs:12,fw:700,a:'middle',fill:'var(--warn)'});
-  T(s,590,368,'Cầu chia lấy thẳng pin + (trước V713): tốn khoảng 0,02 mA, không đáng kể',{fs:11,a:'middle',fill:'var(--muted)'});
+  T(s,590,368,'Đo đế pin trước: phải ra 3,7–4,2 V (song song), ra 7–8 V là nối tiếp, không hàn vào V713',{fs:11.5,a:'middle',fill:'var(--warn)'});
 })();
 
-/* ---------- 03 Bảng chân ---------- */
+/* ---------- 04 Bảng chân ---------- */
 const PINS=[
- ['Mic INMP441','WS / SCK / SD','GPIO4 / GPIO5 / GPIO6','blue'],['Mic INMP441','L/R · GND','GND','black'],['Mic INMP441','VDD','3V3','orange'],
- ['Ampli MAX98357A','DIN / BCLK / LRC','GPIO7 / GPIO15 / GPIO16','teal'],['Ampli MAX98357A','VIN','5V + tụ 470 µF sát chân VIN–GND','red'],['Ampli MAX98357A','GND','GND','black'],['Ampli MAX98357A','GAIN · SD','để trống','grey'],
- ['Màn TFT 1.8" ST7735','SCL / SDA / RST','GPIO9 / GPIO10 / GPIO11','purple'],['Màn TFT 1.8" ST7735','DC / CS / BLK','GPIO12 / GPIO13 / GPIO14','purple'],['Màn TFT 1.8" ST7735','VDD · GND','3V3 · GND','orange'],
- ['TOF050C','SDA / SCL','GPIO38 / GPIO39','yellow'],['TOF050C','VIN · GND','3V3 · GND','orange'],['TOF050C','INT · SHUT','để trống','grey'],
- ['Nút chạm TTP223','I/O','GPIO17','white'],['Nút chạm TTP223','VCC · GND','3V3 · GND','orange'],
- ['Đo pin','đầu trên / điểm giữa / đầu dưới cầu 100k/100k','pin + / GPIO8 / GND','pink'],
- ['5 servo','tín hiệu (cam)','GPIO1 / 2 / 42 / 41 / 40','orange'],['5 servo','đỏ · nâu','5V · GND','red'],
- ['2 đèn Edison','+ bóng 1 / − bóng 2','5V / GND (giữa 2 bóng nối với nhau)','red'],
- ['Mạch sạc V713','+ − mép trên','2 pin 18650 song song','red'],['Mạch sạc V713','5V + − cạnh trái','công tắc trượt → thanh 5V · GND','red'],
- ['ESP32-S3','5V · GND','thanh 5V · GND','red'],
+ ['Màn 1.8" ST7735','SCL / SDA','GPIO9 / GPIO10','purple'],['Màn 1.8" ST7735','DC / RST','GPIO8 / GPIO18','purple'],['Màn 1.8" ST7735','CS / BLK','GPIO14 / GPIO13','purple'],['Màn 1.8" ST7735','VDD · GND','3V3 · GND','orange'],
+ ['Mic INMP441','WS / SCK / SD','GPIO4 / GPIO5 / GPIO6','blue'],['Mic INMP441','L/R · VDD · GND','GND · 3V3 · GND','orange'],
+ ['Ampli MAX98357A','DIN / BCLK / LRC','GPIO7 / GPIO15 / GPIO16','teal'],['Ampli MAX98357A','Vin · GND · GAIN · SD','5V · GND · trống · trống','red'],['Ampli MAX98357A','cọc + / −','loa đỏ / loa đen','grey'],
+ ['TOF050C (VL6180X)','SDA / SCL','GPIO17 / GPIO3','yellow'],['TOF050C (VL6180X)','VIN · GND · INT · SHUT','3V3 · GND · trống · trống','orange'],
+ ['Nút chạm TTP223','I/O','<span class="chg">GPIO21</span>','white'],['Nút chạm TTP223','VCC · GND','3V3 · GND','orange'],
+ ['Đo pin','điểm giữa cầu 100k/100k','<span class="chg">GPIO11</span> (trên: pin +, dưới: GND)','pink'],
+ ['Servo bánh trái / phải (360°)','dây cam','GPIO1 / GPIO2','orange'],['Servo tay trái / phải (180°)','dây cam','GPIO42 / GPIO41','orange'],['Servo cổ (180°)','dây cam','GPIO12','orange'],['5 servo','đỏ · nâu','thanh 5V · thanh GND','red'],
+ ['2 đèn Edison','+ bóng 1 / − bóng 2','5V / GND (giữa 2 bóng nối nhau)','red'],
+ ['Mạch sạc V713','+ − mép trên · 5V + − cạnh trái','đế pin · công tắc → thanh 5V / GND','red'],['ESP32-S3','5V · GND','thanh 5V · thanh GND','red'],
 ];
 document.getElementById('pinRows').innerHTML=PINS.map(r=>`<tr><td>${r[0]}</td><td class="m">${r[1]}</td><td class="m">${r[2]}</td><td><span class="sw" style="background:${WC[r[3]]}"></span>${CN[r[3]]}</td></tr>`).join('');
-const SERVOS=[['GPIO1','Bánh trái','360°','Kéo dải xích trái'],['GPIO2','Bánh phải','360°','Kéo dải xích phải'],['GPIO42','Tay trái','180°','Chỉnh về 90° rồi mới bắt cần'],['GPIO41','Tay phải','180°','Chỉnh về 90° rồi mới bắt cần'],['GPIO40','Đầu gật lên xuống','180°','Chỉnh về 90° rồi mới bắt cần']];
-document.getElementById('servoRows').innerHTML=SERVOS.map(r=>`<tr><td class="m">${r[0]}</td><td><b>${r[1]}</b></td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join('');
 const CFG=[
- ['Mic (I2S vào)','WS / SCK / SD','4 / 5 / 6'],
- ['Loa (I2S ra)','DIN / BCLK / LRC','7 / 15 / 16'],
- ['Màn hình','Chip · kích thước','ST7735 · 128x160'],
- ['Màn hình','SCL(CLK) / SDA(MOSI) / RST / DC / CS / BLK','9 / 10 / 11 / 12 / 13 / 14'],
- ['Cảm biến','Loại · SDA / SCL','TOF VL6180X (TOF050C) · 38 / 39'],
- ['Cảm biến siêu âm HC-SR04','—','không dùng'],
- ['Nút chạm','Chân','17'],
- ['Servo','Bánh trái / bánh phải','1 / 2'],
- ['Servo','Tay trái / tay phải / đầu','42 / 41 / 40'],
- ['Pin','Chân đo pin','8'],
- ['Thẻ nhớ SD · LED WS2812','—','không dùng'],
+ ['Siêu âm TRIG','GPIO 11','<span class="chg">– không lắp –</span>'],['Siêu âm ECHO','GPIO 46','<span class="chg">– không lắp –</span>'],
+ ['WS2812 DIN','GPIO 47','<span class="chg">– không lắp –</span>'],['Chân chạm','– không lắp –','<span class="chg">GPIO 21</span> · mức CAO'],
+ ['Chân đo áp','– không lắp –','<span class="chg">GPIO 11</span> (bỏ trống nếu chưa có 2 trở)'],['Chip màn','Tự động (ST7789 240×320)','<span class="chg">ST7735 128×160</span>'],
+ ['Bánh, tay, cổ · VL53L0X · màn · mic · loa','1/2 · 42/41 · 12 · 17/3 · 10/9/8/18/14/13 · 4/5/6 · 7/15/16','giữ nguyên'],
 ];
-document.getElementById('cfgRows').innerHTML=CFG.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td class="m">${r[2]}</td></tr>`).join('');
+document.getElementById('cfgRows').innerHTML=CFG.map(r=>`<tr><td>${r[0]}</td><td class="m">${r[1]}</td><td class="m">${r[2]}</td></tr>`).join('');
 </script>
